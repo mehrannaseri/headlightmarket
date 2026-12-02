@@ -1,10 +1,7 @@
-var attribute = document.querySelector('input[name="prices"]:checked');
-if(attribute == null && typeof variableProduct !== 'undefined' && variableProduct){
+// variable products: js/variants.js enables the button once a variant in stock is chosen
+var variantInput = document.getElementById('variantId');
+if(variantInput && variantInput.value === '' && document.getElementById("addToCartBTN")){
     document.getElementById("addToCartBTN").disabled = true;
-}
-if(attribute != null){
-    // a variant is pre-selected on page load
-    checkQuantity(attribute.value, attribute.getAttribute('data-quantity'));
 }
 function checkQuantity(id, quantity){
     quantity = parseInt(quantity, 10);
@@ -13,9 +10,7 @@ function checkQuantity(id, quantity){
     if(text){
         text.style.display = quantity < 3 ? 'block' : 'none';
     }
-    if(quantity === 0){
-        var input = document.getElementById('variant-' + id);
-        if(input) input.checked = false;
+    if(! quantity){
         if(btn) btn.disabled = true;
         if(text) text.innerText = 'ناموجود';
     }
@@ -28,15 +23,15 @@ function checkQuantity(id, quantity){
         setMaxQuantity(quantity);
     }
 }
-function addToCart(id, variableAttribute){
-    var attributeValue = null;
-    if(variableAttribute !== ''){
-        var selected = document.querySelector('input[name="prices"]:checked');
-        if(selected == null){
-            $.notify("لطفا یکی از گزینه ها را انتخاب کنید", "warning", { position:"right" });
+function addToCart(id, isVariable){
+    var variant = null;
+    if(isVariable){
+        var selected = document.getElementById('variantId');
+        if(selected == null || selected.value === ''){
+            $.notify("لطفا گزینه های محصول را انتخاب کنید", "warning", { position:"right" });
             return;
         }
-        attributeValue = selected.value;
+        variant = selected.value;
     }
 
     document.getElementById('addToCartBTN').setAttribute('disabled', 'true');
@@ -55,7 +50,7 @@ function addToCart(id, variableAttribute){
             data: {
                 'id'  : id ,
                 'quantity' : count,
-                'attributeValue': attributeValue
+                'variant': variant
             },
             type : 'POST',
             success: function(result){

@@ -34,7 +34,7 @@ class CheckoutStockTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('cart_id');
             $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('value_id')->nullable();
+            $table->unsignedBigInteger('variant_id')->nullable();
             $table->integer('quantity');
             $table->unsignedInteger('amount')->default(200);
         });
@@ -47,13 +47,35 @@ class CheckoutStockTest extends TestCase
         Schema::create('prices', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('value_id')->nullable();
-            $table->integer('quantity');
+            $table->unsignedBigInteger('variant_id')->nullable();
+            $table->integer('value')->nullable();
             $table->timestamp('end_at')->nullable();
         });
         Schema::create('values', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('attribute_id')->default(1);
             $table->string('value');
+        });
+        Schema::create('attributes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+        });
+        Schema::create('product_variant_attributes', function (Blueprint $table) {
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('attribute_id');
+            $table->unsignedTinyInteger('position')->default(0);
+        });
+        Schema::create('product_variants', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->string('combination');
+            $table->integer('quantity');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        Schema::create('product_variant_value', function (Blueprint $table) {
+            $table->unsignedBigInteger('product_variant_id');
+            $table->unsignedBigInteger('value_id');
         });
         Schema::create('file_model', function (Blueprint $table) {
             $table->id();
@@ -99,7 +121,7 @@ class CheckoutStockTest extends TestCase
     public function test_removed_variant_is_unavailable_instead_of_causing_a_server_error()
     {
         $this->addVariant(3);
-        DB::table('prices')->update(['end_at' => '2026-11-06 00:00:00']);
+        DB::table('product_variants')->update(['deleted_at' => '2026-11-06 00:00:00']);
 
         $this->post('/payment')->assertRedirect('/cart')->assertSessionHasErrors();
     }
@@ -229,8 +251,12 @@ class CheckoutStockTest extends TestCase
 
     private function addVariant($stock)
     {
-        DB::table('values')->insert(['id' => 1, 'value' => 'مشکی']);
-        DB::table('prices')->insert(['product_id' => 1, 'value_id' => 1, 'quantity' => $stock]);
-        DB::table('cart_items')->where('id', 1)->update(['value_id' => 1]);
+        DB::table('attributes')->insert(['id' => 1, 'name' => 'رنگ']);
+        DB::table('values')->insert(['id' => 1, 'attribute_id' => 1, 'value' => 'مشکی']);
+        DB::table('product_variant_attributes')->insert(['product_id' => 1, 'attribute_id' => 1]);
+        DB::table('product_variants')->insert(['id' => 1, 'product_id' => 1, 'combination' => '1', 'quantity' => $stock]);
+        DB::table('product_variant_value')->insert(['product_variant_id' => 1, 'value_id' => 1]);
+        DB::table('prices')->insert(['product_id' => 1, 'variant_id' => 1, 'value' => 200]);
+        DB::table('cart_items')->where('id', 1)->update(['variant_id' => 1]);
     }
 }

@@ -21,9 +21,9 @@ class CartItem extends Model
 
 
 
-    public function value()
+    public function variant()
     {
-        return $this->belongsTo(Value::class);
+        return $this->belongsTo(ProductVariant::class, 'variant_id')->withTrashed();
     }
 
 

@@ -73,7 +73,7 @@
                                 <img src="{{\App\Libraries\Helper::image(@$item->product->file->data->url)}}" alt="{{$item->product->name}}">
                             </span>
                             <span class="mp-invoice__item-info">
-                                <span class="mp-pay-items__name">{{$item->product->name}} {{! is_null($item->value) ? ' - '.$item->value->value : ''}}</span>
+                                <span class="mp-pay-items__name">{{$item->product->name}} {{$item->variant ? ' - '.$item->variant->title : ''}}</span>
                                 <small>{{$item->quantity}} عدد</small>
                             </span>
                             <span class="mp-pay-items__price">{{number_format($item->amount)}} تومان</span>

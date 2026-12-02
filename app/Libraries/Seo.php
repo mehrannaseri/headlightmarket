@@ -182,8 +182,10 @@ class Seo
                 $content = asset('js/images/og-headlight.jpg');
                 break;
             case 'App\Models\Product' :
-                $file = $model->files[0];
-                $content = Helper::image($file->data->url);
+                // products without images keep the default share image
+                $file = $model->files->first();
+                if($file && $file->data)
+                    $content = Helper::image($file->data->url);
                 break;
             case 'App\Models\Category' : //TODO: upload image for categories
                 $content = asset('js/images/og-headlight.jpg');

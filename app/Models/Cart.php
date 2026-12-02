@@ -36,9 +36,9 @@ class Cart extends Model
         \Illuminate\Support\Facades\DB::transaction(function () {
             foreach ($this->items as $item) {
                 if (!$item->product) continue;
-                $variant = $item->value_id ? $item->product->variable_prices->firstWhere('value_id', $item->value_id) : null;
-                if ($item->value_id && !$variant) continue;
-                [, $price, $discount] = $variant ? $item->product->getVariablePrice($variant) : $item->product->getPrice();
+                $variant = $item->variant_id ? $item->product->variants->firstWhere('id', $item->variant_id) : null;
+                if ($item->variant_id && !$variant) continue;
+                [, $price, $discount] = $variant ? $item->product->getVariantPrice($variant) : $item->product->getPrice();
                 if (!is_numeric($price) || $price <= 0) continue;
                 $item->update(['unit_price' => $price, 'amount' => $price * $item->quantity,
                     'discount' => $discount * $item->quantity]);
@@ -50,7 +50,7 @@ class Cart extends Model
     public function stockErrors()
     {
         // Reload stock so a cart loaded before an inventory change is checked again.
-        $this->load('items.product.variable_prices', 'items.value');
+        $this->load('items.product.variants', 'items.variant.values');
 
         if ($this->items->isEmpty()) {
             return ['سبد خرید شما خالی است'];
@@ -62,10 +62,10 @@ class Cart extends Model
             $name = $product ? $product->name : 'محصول حذف‌شده';
             $stock = $product ? (int) $product->quantity : 0;
 
-            if (! is_null($item->value_id)) {
-                $variant = $product ? $product->variable_prices->where('value_id', $item->value_id)->first() : null;
+            if (! is_null($item->variant_id)) {
+                $variant = $product ? $product->variants->firstWhere('id', $item->variant_id) : null;
                 $stock = min($stock, $variant ? (int) $variant->quantity : 0);
-                $name .= $item->value ? ' - '.$item->value->value : ' - گزینه انتخاب‌شده';
+                $name .= $item->variant ? ' - '.$item->variant->title : ' - گزینه انتخاب‌شده';
             }
 
             if ($stock <= 0) {

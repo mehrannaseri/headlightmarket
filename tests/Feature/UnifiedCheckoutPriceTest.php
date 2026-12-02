@@ -24,11 +24,15 @@ class UnifiedCheckoutPriceTest extends TestCase
             'cities' => ['title'],
             'addresses' => ['user_id','zip_code','city_id','detail'],
             'carts' => ['session_id','user_id','status','amount','discount'],
-            'cart_items' => ['cart_id','product_id','value_id','quantity','amount','discount','unit_price'],
-            'products' => ['name','quantity','variable_attribute'],
-            'prices' => ['product_id','value_id','quantity','value','detail','end_at'],
+            'cart_items' => ['cart_id','product_id','variant_id','quantity','amount','discount','unit_price'],
+            'products' => ['name','quantity'],
+            'prices' => ['product_id','variant_id','value','detail','end_at'],
             'discounts' => ['product_id','value','expire_at'],
-            'values' => ['value'],
+            'attributes' => ['name','display'],
+            'values' => ['attribute_id','value','color'],
+            'product_variant_attributes' => ['product_id','attribute_id','position'],
+            'product_variants' => ['product_id','combination','quantity'],
+            'product_variant_value' => ['product_variant_id','value_id'],
             'file_model' => ['model_id','model_type','file_id'],
             'orders' => ['cart_id','address_id','factor_code','amount','discount','shipping','payable','gateway','status','customer','notes'],
             'transactions' => ['order_id','user_id','amount','gateway','reference_code'],
@@ -41,13 +45,13 @@ class UnifiedCheckoutPriceTest extends TestCase
                     else $table->string($field)->nullable();
                 }
                 $table->timestamps();
-                if ($name === 'products') $table->softDeletes();
+                if (in_array($name, ['products', 'product_variants'])) $table->softDeletes();
             });
         }
         $_COOKIE[config('setting.cookie_name')] = 'unified-checkout';
         DB::table('cities')->insert(['id'=>1,'title'=>'تهران']);
         DB::table('products')->insert(['id'=>1,'name'=>'محصول تست','quantity'=>10]);
-        DB::table('prices')->insert(['product_id'=>1,'value'=>4993000,'quantity'=>10]);
+        DB::table('prices')->insert(['product_id'=>1,'value'=>4993000]);
         // A stale cart must be repriced before payment.
         DB::table('carts')->insert(['id'=>1,'session_id'=>'unified-checkout','status'=>1,'amount'=>4993000,'discount'=>0]);
         DB::table('cart_items')->insert(['cart_id'=>1,'product_id'=>1,'quantity'=>1,'unit_price'=>4993000,'amount'=>4993000,'discount'=>0]);

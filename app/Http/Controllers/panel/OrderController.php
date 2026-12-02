@@ -42,7 +42,7 @@ class OrderController extends Controller
 
     public function show($id)
     {
-        $order = Order::with( 'cart.items.satisfaction', 'cart.items.product', 'cart.items.value', 'transaction', 'address.city.province')->orderBy('status')->find($id);
+        $order = Order::with( 'cart.items.satisfaction', 'cart.items.product', 'cart.items.variant.values', 'transaction', 'address.city.province')->orderBy('status')->find($id);
         $slug = (new Encryptor(substr($order->cart->owner->mobile, 2).$order->id))->encrypt();
 
         return view('panel.order.detail', compact('order', 'slug'));

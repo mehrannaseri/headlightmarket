@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl1')}}">
+<link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl2')}}">
 <header class="mp-checkout-head">
     <a class="mp-checkout-head__logo" href="{{asset('/')}}" aria-label="{{config('setting.brand.name')}}">@include('part.logo', ['uid' => 'c'])
     </a>

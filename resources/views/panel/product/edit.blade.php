@@ -33,6 +33,7 @@
                                 @endforeach
                             </select>
                         </div>
+                        @include('panel.product.fitment', ['product' => $product])
                         @include('panel.part.meta_tags', ['data' => $product])
                         <div class="form-group">
                             <label for="exampleInputEmail1">جزئیات</label>

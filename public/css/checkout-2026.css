@@ -203,6 +203,8 @@ html body { background: transparent; }
     font-size: 12px;
 }
 .mp-cart-item__variant i { color: var(--mp-primary); font-size: 11px; }
+.mp-cart-item__variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-cart-item__variant strong { color: var(--mp-text); font-weight: 600; }
 .mp-cart-item__unit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--mp-text-2); }
 .mp-cart-item__unit .offered { font-size: 12px; color: var(--mp-text-3); text-decoration: line-through; }
 .mp-cart-item__unit .off { margin: 0; font-size: 13px !important; color: var(--mp-hot) !important; font-weight: 600; }

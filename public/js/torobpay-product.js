@@ -6,10 +6,11 @@
     async function refresh() {
         var current = ++requestId;
         box.hidden = true;
-        var selected = document.querySelector('input[name="prices"]:checked');
-        if (box.dataset.variable === '1' && !selected) return;
+        var selected = document.getElementById('variantId');
+        var variant = selected ? selected.value : '';
+        if (box.dataset.variable === '1' && !variant) return;
         var url = new URL(box.dataset.url, window.location.origin);
-        if (selected) url.searchParams.set('variant', selected.value);
+        if (variant) url.searchParams.set('variant', variant);
         try {
             var response = await fetch(url, {headers: {'Accept': 'application/json'}});
             if (!response.ok) return;
@@ -38,8 +39,6 @@
             box.hidden = false;
         } catch (error) { /* Keep the product checkout usable if the offer is unavailable. */ }
     }
-    document.querySelectorAll('input[name="prices"]').forEach(function (input) {
-        input.addEventListener('change', refresh);
-    });
+    document.addEventListener('variantchange', refresh);
     refresh();
 })();

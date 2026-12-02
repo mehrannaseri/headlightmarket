@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('css/satisfaction.css')}}">
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl1')}}">
-    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl2')}}">
+    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl3')}}">
 </head>
 <body class="mp-pdp-page">
 @include('part.header')
@@ -109,6 +109,9 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
         {{-- Info --}}
         <div class="mp-pdp__info">
             <div class="mp-pdp__meta">
+                @if($product->partType && $product->partType->status)
+                    <a class="mp-pill mp-pill--part" href="{{route('finder', ['part' => $product->partType->id])}}"><i class="fas fa-lightbulb"></i>{{$product->partType->name}}</a>
+                @endif
                 @if($brand)
                     <span class="mp-pill mp-pill--brand"><i class="fas fa-certificate"></i>{{$brand}}</span>
                 @endif
@@ -126,6 +129,21 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
                 <div id="rateYo"></div>
                 <span class="mp-pdp__rating-count">(مجموع <span id="rate_count">{{$rates['count']}}</span> امتیاز)</span>
             </div>
+
+            <?php
+            $fitModels = $product->carModels->filter(function($model){ return $model->status && optional($model->brand)->status; })
+                ->sortBy(function($model){ return [$model->brand->position, $model->brand->id, $model->position, $model->id]; });
+            ?>
+            @if($fitModels->isNotEmpty())
+                <div class="mp-fitment">
+                    <p class="mp-pdp__subtitle"><i class="fas fa-car-side"></i>مناسب برای خودروهای</p>
+                    <div class="hl-chips">
+                        @foreach($fitModels as $carModel)
+                            <a class="hl-chip" href="{{route('finder', ['brand' => $carModel->car_brand_id, 'model' => $carModel->id])}}">{{$carModel->name}}</a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             @if($product->detail)
                 <div class="mp-pdp__features">
@@ -164,13 +182,17 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
                     <span class="mp-buy__seller"><i class="fas fa-store"></i>فروشگاه {{config('setting.brand.name')}}</span>
                 </div>
 
+                @if($product->isVariable())
+                    @include('part.variant-picker', ['product' => $product])
+                @endif
+
                 <div class="mp-buy__price">
                     {!! \App\Libraries\Helper::priceDetail($product) !!}
                 </div>
                 @if($online_pay && $product->quantity > 0 && config('payment.torobpay.enabled'))
                     <div class="mp-product-installments" id="torobpayProductOffer" hidden
                          data-url="{{ route('product.torobpay-offer', ['id' => $product->id]) }}"
-                         data-variable="{{ $product->variable_attribute !== null ? '1' : '0' }}" aria-live="polite">
+                         data-variable="{{ $product->isVariable() ? '1' : '0' }}" aria-live="polite">
                         <div class="mp-product-installments__header">
                             <div class="mp-product-installments__brand">
                                 <span class="mp-product-installments__logo"><img src="{{ asset('img/site/torobpay-logo.png') }}" width="30" height="30" alt=""></span>
@@ -187,7 +209,7 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
                             <small>هزینه ارسال در مرحله پرداخت اضافه می‌شود. مبلغ قطعی اقساط و سررسیدها در ترب‌پی مشخص می‌شود.</small>
                         </div>
                     </div>
-                    <script src="{{ asset('js/torobpay-product.js?v=6') }}" defer></script>
+                    <script src="{{ asset('js/torobpay-product.js?v=7') }}" defer></script>
                 @endif
                 @if(!is_null($product->price) && ! $online_pay)
                     <div class="mp-buy__updated">
@@ -269,7 +291,7 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
                                     <input type="text" name="" value="1" id="cartNum" min="1" max="{{$product->quantity}}" aria-label="تعداد">
                                     <button type="button" onclick="addNum('-1')" class="btn" aria-label="کاهش"><i class="fas fa-minus"></i></button>
                                 </div>
-                                <button type="button" id="addToCartBTN" onclick="addToCart({{($product->id*15)+8}}, '{{$product->variable_attribute ?? ''}}')" class="btn mp-btn mp-buy__add"><i class="fas fa-shopping-bag"></i> افزودن به سبد خرید</button>
+                                <button type="button" id="addToCartBTN" onclick="addToCart({{($product->id*15)+8}}, {{$product->isVariable() ? 'true' : 'false'}})" class="btn mp-btn mp-buy__add"><i class="fas fa-shopping-bag"></i> افزودن به سبد خرید</button>
                             </div>
                         @else
                             <button type="button" class="btn mp-btn mp-btn--disabled mp-btn--block" disabled><i class="far fa-bell"></i>فعلا موجود نیست</button>
@@ -523,10 +545,10 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
     var url = '{{asset('')}}';
     var id = '{{$product->id}}';
     var Productquantity = '{{$product->quantity}}';
-    var variableProduct = '{{$product->variable_prices->count() > 0}}';
 </script>
 <script src="{{asset('js/product_detail.js')}}?v=2"></script>
-<script src="{{asset('js/cart.js')}}?v=2"></script>
+<script src="{{asset('js/cart.js')}}?v=3"></script>
+<script src="{{asset('js/variants.js')}}?v=1"></script>
 <script>
 (function () {
     function pad(n) { return n < 10 ? '0' + n : n; }

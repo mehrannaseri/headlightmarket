@@ -48,6 +48,7 @@ Route::post('/statistic/event/collector', [EventCollectorController::class, 'sto
 Route::get('about', 'AboutController@aboutUs');
 
 Route::get('search', 'HomeController@search')->name('search');
+Route::get('finder', [\App\Http\Controllers\FinderController::class, 'index'])->name('finder');
 
 Route::get('/', 'HomeController@index')->name('home');
 Route::post('/subscribe', 'HomeController@subscribe');
@@ -184,6 +185,22 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::post('/save', 'AttributeController@store');
         Route::post('/update/{id}', 'AttributeController@update');
         Route::get('/remove/{id}', 'AttributeController@destroy');
+    });
+    Route::group(['prefix' => 'vehicles', 'middleware' => 'auth:admin'], function(){
+        Route::get('/', 'VehicleController@index');
+        Route::post('/brands', 'VehicleController@storeBrand');
+        Route::post('/brands/{id}', 'VehicleController@updateBrand');
+        Route::post('/brands/{id}/remove', 'VehicleController@destroyBrand');
+        Route::get('/brands/{id}/models', 'VehicleController@models');
+        Route::post('/brands/{id}/models', 'VehicleController@storeModel');
+        Route::post('/models/{id}', 'VehicleController@updateModel');
+        Route::post('/models/{id}/remove', 'VehicleController@destroyModel');
+    });
+    Route::group(['prefix' => 'part-types', 'middleware' => 'auth:admin'], function(){
+        Route::get('/', 'PartTypeController@index');
+        Route::post('/', 'PartTypeController@store');
+        Route::post('/{id}', 'PartTypeController@update');
+        Route::post('/{id}/remove', 'PartTypeController@destroy');
     });
     Route::group(['prefix' => 'banners', 'middleware' => 'auth:admin'], function(){
         Route::get('/', 'BannerController@index');

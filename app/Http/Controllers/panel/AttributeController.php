@@ -26,7 +26,7 @@ class AttributeController extends Controller
 
     public function add_value(Attribute $attribute, Request $request)
     {
-        $value = Value::add($attribute, $request->title);
+        $value = Value::add($attribute, $request->title, $this->color($request));
         if($value){
             return response()->json([
                 'class' => 'success',
@@ -46,17 +46,19 @@ class AttributeController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'required'
+            'title' => 'required',
+            'display' => 'nullable|in:'.implode(',', array_keys(Attribute::DISPLAYS)),
         ]);
         if($validator->fails()) {
             return back()->withErrors($validator);
         }
-        $attribute = Attribute::where('name', 'LIKE', '%'.$request->title.'%')->first();
+        $attribute = Attribute::where('name', trim($request->title))->first();
         if($attribute)
             return back()->withErrors('وجود دارد');
         else{
             Attribute::create([
-                'name' => $request->title
+                'name' => trim($request->title),
+                'display' => $request->input('display', 'button'),
             ]);
             return back()->with('success' , 'اضافه شد');
         }
@@ -68,7 +70,8 @@ class AttributeController extends Controller
         $attribute = Attribute::find($id);
         if(! $attribute)
             return back()->with('danger', 'خطا');
-        $attribute->update(['name' => $request->title]);
+        $this->validate($request, ['display' => 'nullable|in:'.implode(',', array_keys(Attribute::DISPLAYS))]);
+        $attribute->update(['name' => $request->title, 'display' => $request->input('display', $attribute->display)]);
         return back()->with('success', 'ویرایش شد');
     }
 
@@ -81,6 +84,7 @@ class AttributeController extends Controller
                 'msg' => 'یافت نشد',
             ]);
         $value->value = $request->title;
+        $value->color = $this->color($request);
         $value->save();
         return response()->json([
             'class' => 'success',
@@ -95,6 +99,9 @@ class AttributeController extends Controller
         $value = Value::find($id);
         if(! $value)
             return back()->with('danger', 'یافت نشد');
+        if($value->variants()->withTrashed()->exists())
+            return back()->with('danger', 'این مقدار در ترکیب های قیمت محصولات (یا سفارش ها) استفاده شده و قابل حذف نیست');
+        $value->products()->detach();
         $value->delete();
         return back()->with('success' , 'حذف شد');
     }
@@ -105,11 +112,20 @@ class AttributeController extends Controller
         if(! $attribute)
             return back()->with('danger', 'یافت نشد');
         $values = $attribute->values;
+        $usedByVariants = $values->contains(function($value){ return $value->variants()->withTrashed()->exists(); });
+        if($usedByVariants)
+            return back()->with('danger', 'مقدارهای این ویژگی در ترکیب های قیمت محصولات (یا سفارش ها) استفاده شده و قابل حذف نیست');
         foreach ($values as $value){
             $value->products()->detach();
         }
         $attribute->values()->delete();
         $attribute->delete();
         return back()->with('success' , 'حذف شد');
+    }
+
+    private function color(Request $request)
+    {
+        $color = $request->input('color');
+        return is_string($color) && preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? strtolower($color) : null;
     }
 }

@@ -19,16 +19,16 @@ class ProductController extends Controller
     public function torobpayOffer($id, Request $request)
     {
         $request->validate(['variant' => 'nullable|integer|min:1']);
-        $product = Product::with('categories', 'variable_prices')->findOrFail($id);
+        $product = Product::with('categories', 'variants')->findOrFail($id);
         $offer = null;
         if ($product->quantity > 0 && optional($product->categories->first())->online_pay) {
             $price = null;
             $variantId = null;
-            if ($product->variable_attribute !== null) {
-                $variant = $product->variable_prices->firstWhere('value_id', $request->input('variant'));
+            if ($product->isVariable()) {
+                $variant = $product->variants->firstWhere('id', (int)$request->input('variant'));
                 if ($variant && $variant->quantity > 0) {
-                    $price = $product->getVariablePrice($variant)[1];
-                    $variantId = $variant->value_id;
+                    $price = $product->getVariantPrice($variant)[1];
+                    $variantId = $variant->id;
                 }
             } else {
                 $price = $product->getPrice()[1];
@@ -65,6 +65,7 @@ class ProductController extends Controller
 
         if(! $product)
             return abort(404);
+        $product->loadMissing('variant_attributes', 'variants.values', 'carModels', 'partType');
 
         if($product->metaTag !== NULL AND $product->metaTag->flag != NULL AND $title != $product->metaTag->flag)
             return redirect(Helper::link($product), 301);

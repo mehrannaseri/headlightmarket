@@ -160,7 +160,7 @@
                         </tr>
                         @foreach($order->cart->items as $item)
                             <tr>
-                                <td>{{$item->product->name}} {{! is_null($item->value) ? ' - '.$item->value->value : ''}}</td>
+                                <td>{{$item->product->name}} {{$item->variant ? ' - '.$item->variant->title : ''}}</td>
                                 <td>{{$item->quantity}}</td>
                                 <td>{{number_format($item->amount)}}</td>
                                 <td>{{number_format($item->discount)}}</td>

@@ -31,9 +31,9 @@ class Price extends Model
 
 
 
-    public function variable()
+    public function variant()
     {
-        return $this->belongsTo(Value::class, 'value_id');
+        return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 
 }

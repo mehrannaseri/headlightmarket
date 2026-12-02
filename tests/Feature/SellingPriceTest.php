@@ -4,6 +4,7 @@ namespace Tests\Feature;
 use App\Libraries\Helper;
 use App\Models\Product;
 use App\Models\Price;
+use App\Models\ProductVariant;
 use App\Models\Discount;
 use Tests\TestCase;
 
@@ -19,7 +20,8 @@ class SellingPriceTest extends TestCase
         $price = new Price(['value' => 4993000]);
         $product->setRelation('price', $price)->setRelation('discount', null);
         $this->assertSame([6102185, 6102185, 0], $product->getPrice());
-        $this->assertSame($product->getPrice(), $product->getVariablePrice($price));
+        $variant = (new ProductVariant())->setRelation('price', $price);
+        $this->assertSame($product->getPrice(), $product->getVariantPrice($variant));
         $product->setRelation('discount', new Discount(['value' => 10]));
         [$regular, $offer, $discount] = $product->getPrice();
         $this->assertSame(Helper::sellingPrice(4493700), $offer);

@@ -71,13 +71,18 @@ class HomeController extends Controller
         $products = Product::with('file.data', 'price', 'discount')->where(function($query) use ($q, $words){
         	$query->where('name', 'like', $q)
               ->orWhere('detail', 'like', $q)
-              ->orWhere('model', 'like', $q);
+              ->orWhere('model', 'like', $q)
+              ->orWhereHas('carModels', function($query) use ($q){ $query->where('car_models.name', 'like', $q); })
+              ->orWhereHas('partType', function($query) use ($q){ $query->where('name', 'like', $q); });
           $query->when(count($words) > 1, function($query) use ($words){
             $query->orWhere(function($query) use ($words){
               foreach ($words as $word){
                 $query->where(function($query) use ($word){
+                  // a word may also be the car model ("206") or the part type ("کاسه") the product is linked to
                   $query->where('name', 'like', '%'.$word.'%')
-                      ->orWhere('model', 'like', '%'.$word.'%');
+                      ->orWhere('model', 'like', '%'.$word.'%')
+                      ->orWhereHas('carModels', function($query) use ($word){ $query->where('car_models.name', 'like', '%'.$word.'%'); })
+                      ->orWhereHas('partType', function($query) use ($word){ $query->where('name', 'like', '%'.$word.'%'); });
                 });
               }
             });

@@ -6,6 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Attribute extends Model
 {
+    /** How the product page shows the values of a price-affecting attribute. */
+    const DISPLAYS = [
+        'button' => 'دکمه',
+        'color' => 'رنگ (دایره رنگی)',
+        'select' => 'لیست کشویی',
+    ];
+
     protected $guarded = [];
     public function values()
     {

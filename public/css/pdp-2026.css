@@ -352,29 +352,84 @@ a.mp-pill:hover { background: var(--mp-primary-50); color: var(--mp-primary) !im
     font-weight: 600;
     color: var(--mp-hot) !important;
 }
-/* variable prices (radio list) */
-.mp-buy__price .radio-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.mp-buy__price .radio-product-detail {
+/* ---------- Vehicle fitment (cars the product fits) ---------- */
+.mp-fitment { margin: 4px 0 18px; padding: 14px 16px; border: 1px solid rgba(var(--mp-primary-rgb), .22); border-radius: 16px; background: rgba(var(--mp-primary-rgb), .05); }
+.mp-fitment .mp-pdp__subtitle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.mp-fitment .mp-pdp__subtitle i { color: var(--mp-led); }
+.mp-fitment .hl-chip { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.mp-pill--part { background: rgba(var(--mp-accent-rgb), .12); box-shadow: inset 0 0 0 1px rgba(var(--mp-accent-rgb), .4); color: var(--mp-accent) !important; }
+
+/* ---------- Variant picker (part/variant-picker.blade.php) ---------- */
+.mp-variant-price { display: contents; }
+.mp-variants { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; margin-bottom: 4px; border-bottom: 1px dashed var(--mp-border); }
+.mp-variants__label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; font-size: 13px; color: var(--mp-text-3); }
+.mp-variants__label strong { font-size: 13.5px; font-weight: 600; color: var(--mp-text); }
+.mp-variants__options { display: flex; flex-wrap: wrap; gap: 8px; }
+.mp-variant-opt {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    padding: 12px 14px 12px 12px;
+    min-width: 46px;
+    min-height: 38px;
+    padding: 6px 14px;
     border: 1.5px solid var(--mp-border);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--mp-surface);
-    font-size: 13.5px;
-    font-weight: 400;
     color: var(--mp-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color .2s, box-shadow .2s;
+    transition: border-color .2s, box-shadow .2s, background .2s;
 }
-.mp-buy__price .radio-product-detail:hover { border-color: var(--mp-primary-100); }
-.mp-buy__price .radio-product-detail:has(input:checked) { border-color: var(--mp-primary); box-shadow: 0 0 0 4px var(--mp-primary-50); }
-.mp-buy__price .radio-product-detail .off { font-size: 14px !important; }
-.mp-buy__price .radio-product-detail .offered { font-size: 12.5px; }
+.mp-variant-opt:hover { border-color: rgba(var(--mp-primary-rgb), .6); }
+.mp-variant-opt:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--mp-primary-rgb), .45); }
+.mp-variant-opt.is-selected {
+    border-color: var(--mp-primary);
+    background: rgba(var(--mp-primary-rgb), .12);
+    box-shadow: 0 0 0 3px rgba(var(--mp-primary-rgb), .18), 0 0 18px rgba(var(--mp-primary-rgb), .25);
+}
+/* sold out with the current selection: still clickable, it switches the other values */
+.mp-variant-opt.is-soldout { color: var(--mp-text-3); border-style: dashed; }
+.mp-variant-opt.is-soldout:not(.mp-variant-opt--color) { text-decoration: line-through; }
+
+.mp-variant-opt--color { min-width: 0; width: 38px; height: 38px; padding: 4px; border-radius: 50%; }
+.mp-variant-opt__swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 -6px 10px rgba(0, 0, 0, .18);
+}
+.mp-variant-opt--color.is-soldout .mp-variant-opt__swatch { opacity: .35; }
+.mp-variant-opt--color.is-soldout::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 6px;
+    right: 6px;
+    height: 2px;
+    background: var(--mp-hot);
+    transform: rotate(-45deg);
+}
+
+.mp-variants__select { position: relative; }
+.mp-variants__select select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 40px;
+    border: 1.5px solid var(--mp-border);
+    border-radius: 12px;
+    background: var(--mp-surface);
+    color: var(--mp-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+.mp-variants__select select:focus { outline: none; border-color: var(--mp-primary); box-shadow: 0 0 0 3px rgba(var(--mp-primary-rgb), .2); }
+.mp-variants__select i { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); font-size: 12px; color: var(--mp-text-3); pointer-events: none; }
 
 .mp-buy__updated { margin-top: 6px; font-size: 12px; color: var(--mp-text-3); }
 
@@ -931,46 +986,6 @@ a.mp-pill:hover { background: var(--mp-primary-50); color: var(--mp-primary) !im
 .mp-pdp__share.share { padding: 0; background: transparent; }
 .mp-pdp__share.share span { display: inline-flex; }
 
-/* ---------- Variant radios: compact the legacy 55px checkmark ---------- */
-.mp-buy__price .radio-list { align-items: stretch; gap: 8px; }
-.mp-buy__price .radio-product-detail { width: 100%; justify-content: flex-start; }
-.mp-buy__price .radio-checkmark-box {
-    min-width: 22px !important;
-    max-width: 22px !important;
-    min-height: 22px !important;
-    max-height: 22px !important;
-    margin-left: 4px;
-}
-.mp-buy__price .radio-checkmark {
-    width: 22px !important;
-    height: 22px !important;
-    min-width: 22px !important;
-    max-width: 22px !important;
-    min-height: 22px !important;
-    max-height: 22px !important;
-    border: 2px solid var(--mp-border-2) !important;
-    border-radius: 50% !important;
-    background: var(--mp-surface) !important;
-    position: relative;
-}
-.mp-buy__price .radio-checkmark:after {
-    content: "" !important;
-    position: absolute;
-    inset: 5px;
-    width: auto !important;
-    height: auto !important;
-    border-radius: 50%;
-    background: var(--mp-surface) !important;
-    display: none;
-}
-.mp-buy__price .radio-input:checked ~ .radio-checkmark-box .radio-checkmark {
-    border-color: transparent !important;
-    background: var(--mp-grad) !important;
-}
-.mp-buy__price .radio-input:checked ~ .radio-checkmark-box .radio-checkmark:after { display: block; }
-.mp-buy__price .radio-input:disabled ~ .radio-checkmark-box .radio-checkmark { border-color: var(--mp-border) !important; background: var(--mp-surface-2) !important; }
-.mp-buy__price .radio-product-detail .off { margin-right: auto; }
-
 /* ---------- Reviews: tone down satisfaction.css ---------- */
 .mp-review .recommendation { margin: 12px 0 6px; font-size: 13px; }
 .mp-review .recommendation.yes { color: var(--mp-mint); }
@@ -987,8 +1002,6 @@ a.mp-pill:hover { background: var(--mp-primary-50); color: var(--mp-primary) !im
 /* stock count text is not shown to customers; the element stays because cart.js updates it */
 #quantity_text.mp-buy__stock { display: none !important; }
 
-.mp-buy__price .radio-product-detail:has(input:disabled) { opacity: .55; cursor: not-allowed; }
-.mp-buy__price .variant-soldout { margin-right: auto; color: var(--mp-hot); font-weight: 600; }
 
 /* Product installment offer */
 .mp-product-installments {

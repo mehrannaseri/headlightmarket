@@ -17,7 +17,7 @@
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl2')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
@@ -309,26 +309,6 @@
 
         restart();
     })();
-
-    // Vehicle finder: brand fills the model list; the three choices become one search query.
-    document.querySelectorAll('[data-hl-finder]').forEach(function (form) {
-        var data = JSON.parse(form.parentNode.querySelector('[data-hl-vehicles]').textContent);
-        var brand = form.querySelector('[data-hl-brand]');
-        var model = form.querySelector('[data-hl-model]');
-        var part = form.querySelector('[data-hl-part]');
-        brand.addEventListener('change', function () {
-            var models = data[brand.value] || [];
-            model.innerHTML = '';
-            model.appendChild(new Option(models.length ? 'همه مدل‌ها' : 'ابتدا برند را انتخاب کنید', ''));
-            models.forEach(function (name) { model.appendChild(new Option(name, name)); });
-            model.disabled = !models.length;
-        });
-        form.addEventListener('submit', function (e) {
-            var q = [part.value, model.value || brand.value].filter(Boolean).join(' ');
-            if (!q) { e.preventDefault(); brand.focus(); return; }
-            form.querySelector('input[name=q]').value = q;
-        });
-    });
 
     // Categories slider: fixed-width items, as many as fit.
     document.querySelectorAll('.mp-cats').forEach(function (section) {

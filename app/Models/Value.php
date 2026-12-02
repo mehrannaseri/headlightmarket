@@ -28,13 +28,20 @@ class Value extends Model
         })->get();
     }
 
-    public static function add($attribute, $value)
+    public function variants()
     {
-        $query = self::where('value', 'LIKE', '%'.$value.'%')
+        return $this->belongsToMany(ProductVariant::class, 'product_variant_value');
+    }
+
+    public static function add($attribute, $value, $color = null)
+    {
+        // exact match: "H1" must not be rejected because "H11" exists
+        $query = self::where('value', trim($value))
             ->where('attribute_id', $attribute->id)->first();
         if(! $query){
             return $attribute->values()->create([
-                'value' => $value
+                'value' => trim($value),
+                'color' => $color,
             ]);
         }
         else

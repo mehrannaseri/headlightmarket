@@ -247,91 +247,6 @@
 }
 
 /* ==========================================================================
-   Vehicle finder
-   ========================================================================== */
-.hl-finder {
-    position: relative;
-    padding: 26px 28px;
-    border: 1px solid rgba(var(--mp-primary-rgb), .22);
-    border-radius: var(--mp-radius-xl);
-    background:
-        radial-gradient(60% 120% at 100% 0%, rgba(var(--mp-primary-rgb), .14), transparent 60%),
-        var(--mp-surface);
-    box-shadow: var(--mp-shadow-sm);
-    scroll-margin-top: 120px;
-}
-.hl-finder__head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-.hl-finder__icon {
-    flex: 0 0 52px;
-    height: 52px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--mp-grad);
-    color: #fff;
-    font-size: 21px;
-    box-shadow: var(--mp-glow);
-}
-.hl-finder__title { margin: 0 0 4px; font-size: 19px; font-weight: 600; color: #fff; }
-.hl-finder__sub { margin: 0; font-size: 13px; color: var(--mp-text-2); }
-.hl-finder__form {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-    gap: 12px;
-    align-items: end;
-}
-.hl-select { display: flex; flex-direction: column; gap: 6px; margin: 0; font-weight: 400; }
-.hl-select > span { font-size: 12px; color: var(--mp-text-3); }
-.hl-select select {
-    width: 100%;
-    height: 52px;
-    padding: 0 16px 0 40px;
-    border: 1px solid var(--mp-border-2);
-    border-radius: 12px;
-    background: #0b0e14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238fe6ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 16px 50%;
-    color: var(--mp-text);
-    font-size: 14px;
-    -webkit-appearance: none;
-    appearance: none;
-    cursor: pointer;
-    transition: border-color .2s, box-shadow .2s;
-}
-.hl-select select:focus { outline: 0; border-color: rgba(var(--mp-primary-rgb), .7); box-shadow: 0 0 0 4px rgba(var(--mp-primary-rgb), .15); }
-.hl-select select:disabled { opacity: .5; cursor: not-allowed; }
-.hl-select option { background: #10141b; color: var(--mp-text); }
-.hl-finder__submit.mp-btn { height: 52px; padding: 0 30px; }
-.hl-finder__popular {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 1px dashed var(--mp-border);
-}
-.hl-finder__label { flex: 0 0 auto; font-size: 12.5px; color: var(--mp-text-3); }
-.hl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.hl-chip {
-    display: inline-flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 14px;
-    border: 1px solid var(--mp-border-2);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, .02);
-    color: var(--mp-text-2) !important;
-    font-size: 13px;
-    text-decoration: none !important;
-    transition: border-color .2s, color .2s, background .2s, box-shadow .2s;
-}
-.hl-chip:hover {
-    border-color: rgba(var(--mp-primary-rgb), .6);
-    background: rgba(var(--mp-primary-rgb), .08);
-    color: var(--mp-led) !important;
-    box-shadow: 0 0 18px -6px rgba(var(--mp-primary-rgb), .8);
-}
-
-/* ==========================================================================
    Promo slider (admin banners)
    ========================================================================== */
 .mp-hero { position: relative; }
@@ -757,9 +672,6 @@
     .hl-lamp { width: 100%; margin: 0; }
     .mp-home > .mp-perks { grid-template-columns: repeat(2, 1fr); margin: 14px 0 30px; }
     .mp-perk + .mp-perk:before { display: none; }
-    .hl-finder__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hl-finder__submit.mp-btn { width: 100%; }
-    .hl-finder__popular { flex-direction: column; align-items: flex-start; }
     .hl-guide__grid { grid-template-columns: 1fr; }
     .hl-tech__text { min-height: 0; }
     .hl-consult { flex-direction: column; align-items: flex-start; }
@@ -805,17 +717,6 @@
     .mp-perk__icon { flex-basis: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
     .mp-perk strong { font-size: 12px; line-height: 1.6; }
 
-    .hl-finder { padding: 18px 14px; border-radius: 22px; }
-    .hl-finder__head { align-items: flex-start; margin-bottom: 16px; }
-    .hl-finder__icon { flex-basis: 44px; height: 44px; font-size: 18px; }
-    .hl-finder__title { font-size: 16px; line-height: 1.7; }
-    .hl-finder__sub { font-size: 12px; }
-    .hl-finder__form { grid-template-columns: 1fr; gap: 10px; }
-    .hl-select select { height: 48px; }
-    .hl-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
-    .hl-chips::-webkit-scrollbar { display: none; }
-    .hl-chip { flex: 0 0 auto; }
-    .hl-finder__popular { width: 100%; }
 
     .mp-hero__slider { border-radius: 18px; }
     .mp-hero__slider .carousel-control.mp-hero__ctrl { display: none; }

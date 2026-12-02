@@ -263,47 +263,47 @@ class Helper
         if($price == 0)
             $price= 'تماس بگیرید';
 
-        if(is_null($product->variable_attribute)){
-            $result .= '<span class="custom_label">قیمت : </span><span class="price_detail '.($discount != 0 ? 'offered' : '').'">';
-            $result .= is_numeric($price) ? number_format($price).' تومان' : $price;
-            $result .= '</span>';
-            if($discount > 0){
-                $result .= '<span class="off">';
-                $result .= number_format($offer). ' تومان';
-                $result .= '</span>';
-            }
+        if(! $product->isVariable()){
+            $result .= self::priceHtml($price, $offer, $discount);
         }
         else{
-            $result = '<div class="radio-list">';
-            $checked = false;
-            foreach($product->variable_prices as $variable){
-                list($price, $offer, $discount) = $product->getVariablePrice($variable);
-                $available = $variable->quantity > 0;
-                // the first variant that is in stock is pre-selected
-                $select = ! $checked && $available;
-                $checked = $checked || $select;
-                $result .= '<label class="radio-product-detail">
-                              <input class="radio-input" id="variant-'.$variable->value_id.'" onchange="checkQuantity('.$variable->value_id.','.$variable->quantity.')" value="'.$variable->value_id.'" data-quantity="'.$variable->quantity.'" type="radio" name="prices" '.($select ? 'checked' : '').' '.($available ? '' : 'disabled').'>
-                              <span class="radio-checkmark-box">
-                                <span class="radio-checkmark"></span>
-                              </span>
-                              '.e(optional($variable->variable)->value).' : <span class="'.($discount != 0 ? 'offered' : '').'">'.(is_numeric($price) ? number_format($price).' تومان' : e($price)).'</span>
-                              ';
-                if($discount > 0){
-                    $result .= '<span class="off">';
-                    $result .= number_format($offer). ' تومان';
-                    $result .= '</span>';
-                }
-                if(! $available){
-                    $result .= '<small class="variant-soldout">ناموجود</small>';
-                }
-                $result .= '</label>';
-            }
+            // price of the pre-selected variant; js/variants.js swaps it when the selection changes
+            $variant = self::defaultVariant($product);
+            $result = '<div class="mp-variant-price" data-variant-price>';
+            $result .= $variant ? self::variantPriceHtml($product, $variant) : '<span class="custom_label">قیمت : </span><span class="price_detail"> -- </span>';
             $result .= '</div>';
         }
 
         return $result;
 
+    }
+
+    public static function priceHtml($price, $offer, $discount)
+    {
+        $result = '<span class="custom_label">قیمت : </span><span class="price_detail '.($discount != 0 ? 'offered' : '').'">';
+        $result .= is_numeric($price) ? number_format($price).' تومان' : e($price);
+        $result .= '</span>';
+        if($discount > 0){
+            $result .= '<span class="off">';
+            $result .= number_format($offer). ' تومان';
+            $result .= '</span>';
+        }
+        return $result;
+    }
+
+    public static function variantPriceHtml($product, $variant)
+    {
+        list($price, $offer, $discount) = $product->getVariantPrice($variant);
+        if($price == 0)
+            $price = 'تماس بگیرید';
+        return self::priceHtml($price, $offer, $discount);
+    }
+
+    /** The variant selected when the product page opens: the first one in stock. */
+    public static function defaultVariant($product)
+    {
+        return $product->variants->first(function($variant){ return $variant->quantity > 0; })
+            ?? $product->variants->first();
     }
 
     public static function breadcrumb($item)

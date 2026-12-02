@@ -6,7 +6,7 @@
                 @if($item->quantity > 1)<span class="mp-pay-items__qty">{{$item->quantity}}</span>@endif
             </span>
             <span class="mp-od__info">
-                <span class="mp-od__name">{{optional($item->product)->name}} {{$item->value ? ' - '.$item->value->value : ''}}</span>
+                <span class="mp-od__name">{{optional($item->product)->name}} {{$item->variant ? ' - '.$item->variant->title : ''}}</span>
                 <small>{{$item->quantity}} عدد</small>
             </span>
             <span class="mp-od__price price">{{number_format($item->amount)}} تومان</span>

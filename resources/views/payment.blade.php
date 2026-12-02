@@ -112,7 +112,7 @@
                                     <img src="{{\App\Libraries\Helper::image(@$item->product->file->data->url)}}" alt="{{$item->product->name}}">
                                     @if($item->quantity > 1)<span class="mp-pay-items__qty">{{$item->quantity}}</span>@endif
                                 </span>
-                                <span class="mp-pay-items__name">{{$item->product->name}}{{$item->value ? ' - '.$item->value->value : ''}}</span>
+                                <span class="mp-pay-items__name">{{$item->product->name}}{{$item->variant ? ' - '.$item->variant->title : ''}}</span>
                                 <span class="mp-pay-items__price">{{number_format($item->amount)}} تومان</span>
                             </li>
                         @endforeach

@@ -18,12 +18,14 @@
                 <i class="fab fa-whatsapp"></i>مشاوره رایگان
             </a>
         </div>
-        <div class="hl-hero__quick">
-            <span>جستجوی پرطرفدار:</span>
-            @foreach(['چراغ جلو', 'چراغ خطر', 'کاسه چراغ', 'لامپ LED', 'مه‌شکن'] as $term)
-                <a href="{{route('search', ['q' => $term])}}">{{$term}}</a>
-            @endforeach
-        </div>
+        @if($finderParts->isNotEmpty())
+            <div class="hl-hero__quick">
+                <span>جستجوی پرطرفدار:</span>
+                @foreach($finderParts->take(5) as $part)
+                    <a href="{{route('finder', ['part' => $part->id])}}">{{$part->name}}</a>
+                @endforeach
+            </div>
+        @endif
     </div>
 
     <div class="hl-hero__visual" aria-hidden="true">

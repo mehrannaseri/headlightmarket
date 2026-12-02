@@ -41,9 +41,8 @@
                 <div class="mp-cart__list">
                     @foreach($cart->items as $item)
                         <?php
-                        if($item->value){
-                            $variable = $item->product->variable_prices->where('value_id', $item->value_id)->first();
-                            $price = $item->product->getVariablePrice($variable);
+                        if($item->variant){
+                            $price = $item->product->getVariantPrice($item->variant);
                         }
                         else
                             $price = $item->product->getPrice();
@@ -54,8 +53,12 @@
                             </a>
                             <div class="mp-cart-item__info">
                                 <a class="mp-cart-item__name" href="{{\App\Libraries\Helper::link($item->product)}}">{{$item->product->name}}</a>
-                                @if($item->value)
-                                    <span class="mp-cart-item__variant"><i class="fas fa-palette"></i>{{$item->value->value}}</span>
+                                @if($item->variant)
+                                    <span class="mp-cart-item__variants">
+                                        @foreach($item->variant->labels() as $label)
+                                            <span class="mp-cart-item__variant">{{$label['attribute']}}: <strong>{{$label['value']}}</strong></span>
+                                        @endforeach
+                                    </span>
                                 @endif
                                 <div class="mp-cart-item__unit">
                                     @if($price[2] != 0)
@@ -139,7 +142,7 @@
       var url = '{{asset('')}}';
   </script>
   <script src="{{asset('js/sweetalert.js')}}"></script>
-  <script src="{{asset('js/cart.js')}}"></script>
+  <script src="{{asset('js/cart.js')}}?v=3"></script>
   <script>
       // Keep the mobile bar in sync with the totals that cart.js updates.
       (function () {

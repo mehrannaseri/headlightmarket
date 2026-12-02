@@ -37,6 +37,7 @@
                                 @endforeach
                             </select>
                         </div>
+                        @include('panel.product.fitment')
                         <div class="form-group">
                             <input type="hidden" name="images" id="images" value="">
                             <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>

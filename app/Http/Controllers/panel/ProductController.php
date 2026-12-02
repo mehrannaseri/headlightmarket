@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Libraries\FileManager;
 use App\Libraries\Helper;
 use App\Models\Attribute;
+use App\Models\CarBrand;
 use App\Models\Category;
 use App\Models\FileModel;
 use App\Models\Label;
+use App\Models\PartType;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Tag;
 use App\Models\Value;
 use Carbon\Carbon;
@@ -55,7 +58,9 @@ class ProductController extends Controller
     public function create()
     {
         $cats = Category::all();
-        return view('panel/product/add', compact('cats'));
+        $partTypes = PartType::orderBy('position')->orderBy('id')->get();
+        $carBrands = CarBrand::with('models')->orderBy('position')->orderBy('id')->get();
+        return view('panel/product/add', compact('cats', 'partTypes', 'carBrands'));
     }
 
     public function store(Request $request)
@@ -67,6 +72,9 @@ class ProductController extends Controller
             'quantity' => 'required|min:0',
             'detail' => 'nullable',
             'images' => 'required',
+            'part_type' => 'nullable|exists:part_types,id',
+            'car_models' => 'nullable|array',
+            'car_models.*' => 'integer|exists:car_models,id',
         ],[
             'title.required' => 'عنوان محصول را وارد کنید',
             'category.required' => 'انتخاب دسته بندی لازم است',
@@ -79,6 +87,7 @@ class ProductController extends Controller
         try{
             $product = Product::add($request);
             $product->categories()->sync($request->category);
+            $product->carModels()->sync($request->input('car_models', []));
             $product->addMetaTag($request);
             $images = explode(',', $request->images);
 
@@ -101,14 +110,26 @@ class ProductController extends Controller
         $product = Product::withTrashed()->find($id);
         $attributes = Attribute::with('values')->get();
         $values = $product->values->pluck('id')->toArray();
-        $variants = $product->variable_prices->keyBy('value_id');
+        $variantAttributes = $product->variant_attributes->pluck('id')->all();
+        $variants = $product->variants->mapWithKeys(function($variant){
+            return [$variant->combination => [
+                'active' => 1,
+                'price' => optional($variant->price)->value,
+                'quantity' => $variant->quantity,
+            ]];
+        });
 
-        return view('panel.product.attribute', compact('attributes', 'product', 'values', 'variants'));
+        return view('panel.product.attribute', compact('attributes', 'product', 'values', 'variantAttributes', 'variants'));
     }
 
     public function removeAttribute($product_id, $id)
     {
         $product = Product::withTrashed()->find($product_id);
+        $usedByVariant = $product->variants->contains(function($variant) use ($id){
+            return $variant->values->contains('id', $id);
+        });
+        if($usedByVariant)
+            return back()->with(['danger' => 'این مقدار در ترکیب های قیمت محصول استفاده شده است؛ ابتدا از بخش قیمت و موجودی حذفش کنید']);
         $product->values()->detach($id);
         return back()->with(['success' => 'removed  values']);
 
@@ -120,7 +141,8 @@ class ProductController extends Controller
             'product' => 'required',
             'value' => 'required|array',
             'value.*' => 'required|numeric',
-            'variable_attribute' => 'nullable|numeric|exists:attributes,id',
+            'variant_attributes' => 'nullable|array',
+            'variant_attributes.*' => 'numeric|exists:attributes,id',
             'variants' => 'nullable|array',
         ], [
             'value.required' => 'حداقل یک مقدار را انتخاب کنید',
@@ -131,35 +153,46 @@ class ProductController extends Controller
 
         $product = Product::withTrashed()->find($request->product);
         $values = array_map('intval', $request->value);
-        $variableAttribute = $request->variable_attribute;
+        $variantAttributes = array_values(array_unique(array_map('intval', $request->input('variant_attributes', []))));
 
         DB::beginTransaction();
         try{
-            if($variableAttribute){
-                // values of the price-affecting attribute that were ticked
-                $variantValues = Value::where('attribute_id', $variableAttribute)
-                    ->whereIn('id', $values)->pluck('id')->all();
-                if(sizeof($variantValues) == 0)
-                    throw new \Exception('برای قیمت متغیر حداقل یک مقدار از این ویژگی را انتخاب کنید');
+            if($variantAttributes){
+                // ticked values of the price-affecting attributes: value id => attribute id
+                $valueAttribute = Value::whereIn('attribute_id', $variantAttributes)
+                    ->whereIn('id', $values)->pluck('attribute_id', 'id');
+                $missing = array_diff($variantAttributes, $valueAttribute->unique()->all());
+                if($missing)
+                    throw new \Exception('برای هر ویژگی که قیمت را تعیین می کند حداقل یک مقدار را تیک بزنید');
 
                 $variants = [];
-                foreach($variantValues as $valueId){
-                    $row = $request->input("variants.$valueId", []);
-                    $price = $row['price'] ?? null;
+                foreach($request->input('variants', []) as $key => $row){
+                    if(empty($row['active']))
+                        continue;
+                    // a combination has exactly one ticked value of every price-affecting attribute
+                    $ids = array_map('intval', explode('-', $key));
+                    $attributesOfIds = array_map(function($id) use ($valueAttribute){ return $valueAttribute[$id] ?? null; }, $ids);
+                    if(in_array(null, $attributesOfIds, true) || count(array_unique($attributesOfIds)) != count($variantAttributes) || count($ids) != count($variantAttributes))
+                        continue;
+
+                    $price = str_replace([',', '،'], '', (string) ($row['price'] ?? ''));
                     $quantity = $row['quantity'] ?? 0;
-                    $price = str_replace([',', '،'], '', (string) $price);
                     if(! is_numeric($price) || $price <= 0)
-                        throw new \Exception('قیمت هر مقدار انتخاب شده را وارد کنید');
+                        throw new \Exception('قیمت همه ی ترکیب های فعال را وارد کنید');
                     if(! is_numeric($quantity) || $quantity < 0)
-                        throw new \Exception('موجودی هر مقدار باید عدد معتبر باشد');
-                    $variants[$valueId] = ['price' => $price, 'quantity' => $quantity];
+                        throw new \Exception('موجودی هر ترکیب باید عدد معتبر باشد');
+
+                    $variants[ProductVariant::combinationKey($ids)] = ['values' => $ids, 'price' => $price, 'quantity' => $quantity];
                 }
+                if(sizeof($variants) == 0)
+                    throw new \Exception('حداقل یک ترکیب را فعال کنید و قیمتش را وارد کنید');
+
                 $product->addAttribute($values);
-                $product->saveVariants($variableAttribute, $variants);
+                $product->saveVariants($variantAttributes, $variants);
             }
             else{
                 $product->addAttribute($values);
-                if(! is_null($product->variable_attribute))
+                if($product->isVariable())
                     $product->clearVariants();
             }
 
@@ -178,7 +211,7 @@ class ProductController extends Controller
         DB::beginTransaction();
         try{
             $product = Product::withTrashed()->find($request->product);
-            if(! is_null($product->variable_attribute)){
+            if($product->isVariable()){
                 DB::rollBack();
                 return response()->json([
                     'code' => 0,
@@ -215,8 +248,10 @@ class ProductController extends Controller
     public function edit($id)
     {
         $cats = Category::all();
-        $product = Product::withTrashed()->with('metaTag', 'categories')->find($id);
-        return view('panel.product.edit', compact('product', 'cats'));
+        $product = Product::withTrashed()->with('metaTag', 'categories', 'carModels')->find($id);
+        $partTypes = PartType::orderBy('position')->orderBy('id')->get();
+        $carBrands = CarBrand::with('models')->orderBy('position')->orderBy('id')->get();
+        return view('panel.product.edit', compact('product', 'cats', 'partTypes', 'carBrands'));
     }
 
     public function update($id, Request $request)
@@ -228,7 +263,10 @@ class ProductController extends Controller
             'category' => 'required|array|min:1',
             'category.*' => 'required|numeric|exists:categories,id',
             'detail' => 'nullable',
-            'quantity' => 'required|min:0'
+            'quantity' => 'required|min:0',
+            'part_type' => 'nullable|exists:part_types,id',
+            'car_models' => 'nullable|array',
+            'car_models.*' => 'integer|exists:car_models,id',
         ],[
             'title.required' => 'عنوان محصول را وارد کنید',
             'category.required' => 'انتخاب دسته بندی لازم است',
@@ -242,6 +280,7 @@ class ProductController extends Controller
         $product = Product::withTrashed()->find($id);
         $product->edit($request);
         $product->categories()->sync($request->category);
+        $product->carModels()->sync($request->input('car_models', []));
         if($product->metaTag){
             $product->editMetaTag($request);
         }

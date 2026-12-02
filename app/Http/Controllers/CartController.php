@@ -7,7 +7,6 @@ use App\Libraries\Shipping;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Category;
-use App\Models\Price;
 use App\Models\Product;
 use Exception;
 use Illuminate\Http\Request;
@@ -23,7 +22,7 @@ class CartController extends Controller
     {
         $sessionId = Cookie::set();
         $cart = Cart::with(['items' => function($query){
-            $query->with('product.file.data', 'value');
+            $query->with('product.file.data', 'variant.values');
         }])->when(auth()->guard('customer')->check(), function($query){
             $query->where('user_id', auth()->guard('customer')->id());
         })->when(! auth()->guard('customer')->check(), function($query) use ($sessionId){
@@ -61,7 +60,8 @@ class CartController extends Controller
             $cart = $this->getCart();
             $cart->refreshPrices();
 
-            if(is_null($request->attributeValue)){
+            $variant = null;
+            if(! $product->isVariable()){
                 if($request->quantity > $product->quantity){
                     throw new Exception('این تعداد کالا در انبار موجود نیست',400);
                 }
@@ -69,30 +69,30 @@ class CartController extends Controller
             }
 
             else{
-                $price = Price::where('value_id', $request->attributeValue)
-                              ->where('product_id', $product->id)->first();
-                if(! $price){
+                if(! $request->filled('variant')){
+                    throw new Exception('لطفا گزینه های محصول را انتخاب کنید',400);
+                }
+                $variant = $product->variants->firstWhere('id', (int) $request->variant);
+                if(! $variant){
                     throw new Exception('گزینه انتخاب شده برای این محصول وجود ندارد',400);
                 }
-                if($request->quantity > $price->quantity){
+                if($request->quantity > $variant->quantity){
                     throw new Exception('این تعداد کالا در انبار موجود نیست',400);
                 }
 
-                $variable = $product->variable_prices->where('value_id', $request->attributeValue)->first();
-                $priceData = $product->getVariablePrice($variable);
+                $priceData = $product->getVariantPrice($variant);
             }
 
 
             $price = $priceData[1];
             $discount = $priceData[2];
 
-            $item = $cart->items()->where('product_id', $product->id)->when(! is_null($request->attributeValue), function ($query) use ($request){
-                $query->where('value_id', $request->attributeValue);
-            })->first();
+            $item = $cart->items()->where('product_id', $product->id)
+                ->where('variant_id', optional($variant)->id)->first();
             if(! $item){
                 $cart->items()->create([
                     'product_id' => $product->id,
-                    'value_id' => $request->attributeValue,
+                    'variant_id' => optional($variant)->id,
                     'quantity' => $request->quantity,
                     'unit_price' => $price,
                     'discount' => $discount * $request->quantity,
@@ -117,7 +117,7 @@ class CartController extends Controller
                 'discount' => $cart->items()->sum('discount'),
             ]);
 
-            $cart->load('items.product.file.data', 'items.value');
+            $cart->load('items.product.file.data', 'items.variant.values');
             DB::commit();
 
             return $this->response($cart, 100, "محصول به سبد خرید اضافه شد");
@@ -143,10 +143,14 @@ class CartController extends Controller
                 return $items->where('id', $request->item);
             })->first();
 
-        if($item && ! is_null($item->value_id)){
-            $variable = $product->variable_prices->where('value_id', $item->value_id)->first();
-            $priceData = $product->getVariablePrice($variable);
-            $stock = optional($variable)->quantity ?? 0;
+        $variant = $item && ! is_null($item->variant_id) ? $product->variants->firstWhere('id', $item->variant_id) : null;
+        if($item && ! is_null($item->variant_id) && ! $variant){
+            $cart->shipping = $this->getShippingPrice($cart);
+            return $this->response($cart, 400, "این گزینه از محصول دیگر موجود نیست");
+        }
+        if($variant){
+            $priceData = $product->getVariantPrice($variant);
+            $stock = $variant->quantity;
         }
         else{
             $priceData = $product->getPrice();

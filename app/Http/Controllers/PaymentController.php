@@ -7,7 +7,7 @@ use App\Libraries\Shipping;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\Order;
-use App\Models\Price;
+use App\Models\ProductVariant;
 use App\Models\Product;
 use App\Models\Province;
 use App\Models\Transaction;
@@ -279,11 +279,8 @@ class PaymentController extends Controller
 
             $order->cart->update(['status' => 0]);
             foreach ($order->cart->items as $item){
-                if(! is_null($item->value_id)){
-                    $price = Price::where('product_id', $item->product_id)->where('value_id', $item->value_id)->first();
-
-                    $price->decrement('quantity', $item->quantity);
-
+                if(! is_null($item->variant_id)){
+                    ProductVariant::withTrashed()->where('id', $item->variant_id)->decrement('quantity', $item->quantity);
                 }
                 $product = Product::find($item->product_id);
                 $product->decrement('quantity', $item->quantity);
@@ -312,7 +309,7 @@ class PaymentController extends Controller
     public function successPay($id)
     {
         unset($_COOKIE[config('setting.cookie_name')]);
-        $order = Order::with(['cart.items.product', 'cart.items.value'])->where('factor_code', $id)
+        $order = Order::with(['cart.items.product', 'cart.items.variant.values'])->where('factor_code', $id)
                       ->where('status', OrderStatus::PENDING)->withCheckUser()->first();
 
         return view('factor', ['factor' => $order]);

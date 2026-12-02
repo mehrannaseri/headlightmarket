@@ -61,16 +61,32 @@ class Product extends Model
 
 
 
-    public function variable_prices()
+    /** Attributes the product varies by (e.g. رنگ, پایه), in display order. */
+    public function variant_attributes()
     {
-        return $this->prices()->with('variable')->whereNotNull('value_id')->where('end_at', null);
+        return $this->belongsToMany(Attribute::class, 'product_variant_attributes')
+            ->withPivot('position')->orderBy('product_variant_attributes.position');
     }
 
-
-
-    public function variable()
+    public function variants()
     {
-        return $this->belongsTo(Attribute::class, 'variable_attribute');
+        return $this->hasMany(ProductVariant::class)->with('values', 'price');
+    }
+
+    public function isVariable()
+    {
+        return $this->variant_attributes->isNotEmpty();
+    }
+
+    /** Car models the product fits (vehicle finder). */
+    public function carModels()
+    {
+        return $this->belongsToMany(CarModel::class)->with('brand');
+    }
+
+    public function partType()
+    {
+        return $this->belongsTo(PartType::class);
     }
 
     public function specifications()
@@ -90,6 +106,7 @@ class Product extends Model
             return self::create([
                 'name' => $request->title,
                 'model' => $request->model,
+                'part_type_id' => $request->part_type ?: null,
                 'detail' => $request->detail,
                 'quantity' => $request->quantity,
             ]);
@@ -104,7 +121,7 @@ class Product extends Model
     {
 
         try{
-            $this->prices()->whereNull('value_id')->update(['end_at' => Carbon::now()]);
+            $this->prices()->whereNull('variant_id')->update(['end_at' => Carbon::now()]);
 
             $this->prices()->create([
                 'value' => (is_numeric($price) ? $price : null),
@@ -165,51 +182,69 @@ class Product extends Model
         $data = [
             'name' => $request->title,
             'model' => $request->model,
+            'part_type_id' => $request->part_type ?: null,
             'detail' => $request->detail,
         ];
         // stock of a variable product is the sum of its variants (see saveVariants)
-        if(is_null($this->variable_attribute))
+        if(! $this->isVariable())
             $data['quantity'] = $request->quantity;
 
         return $this->update($data);
     }
 
     /**
-     * Makes $attributeId the price-affecting attribute of the product.
-     * $variants: [value_id => ['price' => int, 'quantity' => int]]
-     * Prices follow the existing history pattern (old row gets end_at, a new row is created).
+     * Makes $attributeIds (in display order) the attributes the product varies by.
+     * $variants: [combination key => ['values' => [value_id, ...], 'price' => int, 'quantity' => int]]
+     * Combinations left out are soft deleted. Prices follow the existing history pattern
+     * (the old row gets end_at, a new row is created).
      */
-    public function saveVariants($attributeId, array $variants)
+    public function saveVariants(array $attributeIds, array $variants)
     {
-        $valueIds = Value::where('attribute_id', $attributeId)
-            ->whereIn('id', array_keys($variants))->pluck('id')->all();
+        $this->variant_attributes()->sync(collect(array_values($attributeIds))->mapWithKeys(function($id, $position){
+            return [$id => ['position' => $position]];
+        })->all());
+        $this->unsetRelation('variant_attributes');
 
-        $this->prices()->whereNotNull('value_id')->whereNotIn('value_id', $valueIds)
-            ->update(['end_at' => Carbon::now()]);
+        $existing = $this->hasMany(ProductVariant::class)->withTrashed()->with('price')->get()->keyBy('combination');
+
+        foreach($existing as $key => $variant){
+            if(! isset($variants[$key]) && ! $variant->trashed()){
+                $variant->prices()->update(['end_at' => Carbon::now()]);
+                $variant->delete();
+            }
+        }
 
         $total = 0;
-        foreach($valueIds as $valueId){
-            $price = (int) $variants[$valueId]['price'];
-            $quantity = (int) $variants[$valueId]['quantity'];
+        foreach($variants as $key => $row){
+            $price = (int) $row['price'];
+            $quantity = (int) $row['quantity'];
             $total += $quantity;
 
-            $current = $this->prices()->where('value_id', $valueId)->first();
-            if($current && $current->value == $price){
-                $current->update(['quantity' => $quantity]);
-                continue;
+            $variant = $existing->get($key);
+            if(! $variant){
+                $variant = $this->hasMany(ProductVariant::class)->create(['combination' => $key, 'quantity' => $quantity]);
+                $variant->values()->sync($row['values']);
             }
+            else{
+                if($variant->trashed())
+                    $variant->restore();
+                $variant->update(['quantity' => $quantity]);
+            }
+
+            $current = $variant->price;
+            if($current && $current->value == $price)
+                continue;
             if($current)
                 $current->update(['end_at' => Carbon::now()]);
 
             $this->prices()->create([
                 'value' => $price,
-                'value_id' => $valueId,
-                'quantity' => $quantity,
+                'variant_id' => $variant->id,
                 'start_at' => Carbon::now(),
             ]);
         }
 
-        $this->update(['variable_attribute' => $attributeId, 'quantity' => $total]);
+        $this->update(['quantity' => $total]);
     }
 
     /**
@@ -217,8 +252,10 @@ class Product extends Model
      */
     public function clearVariants()
     {
-        $this->prices()->whereNotNull('value_id')->update(['end_at' => Carbon::now()]);
-        $this->update(['variable_attribute' => null]);
+        $this->prices()->whereNotNull('variant_id')->update(['end_at' => Carbon::now()]);
+        $this->hasMany(ProductVariant::class)->delete();
+        $this->variant_attributes()->detach();
+        $this->unsetRelation('variant_attributes');
     }
 
 
@@ -248,19 +285,20 @@ class Product extends Model
 
 
 
-    public function getVariablePrice($variable)
+    public function getVariantPrice(ProductVariant $variant)
     {
-        $this->load('discount');
+        $this->loadMissing('discount');
+        $variable = $variant->price;
         $offer = 0;
         $price = 0;
         $discount = 0;
-        if($variable->value != NULL)
+        if($variable AND $variable->value != NULL)
             $price = $variable->value;
-        if($variable->value != NULL AND $this->discount){
+        if($variable AND $variable->value != NULL AND $this->discount){
             $discount = intval(($variable->value * $this->discount->value) / 100);
             $offer = $variable->value - $discount;
         }
-        if($variable->value == NULL AND $variable->detail != NULL){
+        if($variable AND $variable->value == NULL AND $variable->detail != NULL){
             $price = $variable->detail;
         }
         if($offer == 0){

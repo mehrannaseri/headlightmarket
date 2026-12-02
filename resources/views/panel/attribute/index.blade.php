@@ -14,12 +14,14 @@
                         <tr>
                             <th style="width: 10px">#</th>
                             <th>عنوان</th>
+                            <th>نمایش</th>
                             <th></th>
                         </tr>
                         @foreach($attributes as $item)
                             <tr>
                                 <td>{{$item->id}}</td>
                                 <td>{{$item->name}}</td>
+                                <td>{{\App\Models\Attribute::DISPLAYS[$item->display] ?? $item->display}}</td>
                                 <td>
                                     <a href="#" onclick="edit('#edit', '{{$item}}', '{{asset('panel/attributes/update/'.$item->id)}}')" class="btn-sm btn-info"><i class="fa fa-edit"></i></a>
                                     <a href="#" onclick="getValues('#value', '{{asset('panel/values/save/'.$item->id)}}', '{{asset('panel/values/add/'.$item->id)}}')" class="btn-sm btn-default"><i class="fa fa-tags"></i></a>
@@ -54,6 +56,14 @@
                             <input type="text" value="" id="title" name="title">
                         </div>
                         <div class="form-group">
+                            <label>نمایش در صفحه محصول (وقتی قیمت بر اساس این ویژگی است)</label>
+                            <select name="display" id="display" class="form-control">
+                                @foreach(\App\Models\Attribute::DISPLAYS as $key => $label)
+                                    <option value="{{$key}}">{{$label}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <button type="submit" class="btn btn-success pull-right">ذخیره</button>
                         </div>
                     </form>
@@ -81,7 +91,15 @@
                         {{csrf_field()}}
                         <div class="form-group">
                             <label for="exampleInputFile">عنوان ویژگی</label>
-                            <input type="text" value="" id="title" name="title">
+                            <input type="text" value="" id="edit_title" name="title">
+                        </div>
+                        <div class="form-group">
+                            <label>نمایش در صفحه محصول (وقتی قیمت بر اساس این ویژگی است)</label>
+                            <select name="display" id="edit_display" class="form-control">
+                                @foreach(\App\Models\Attribute::DISPLAYS as $key => $label)
+                                    <option value="{{$key}}">{{$label}}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="form-group">
                             <button type="submit" class="btn btn-success pull-right">ذخیره</button>
@@ -113,8 +131,15 @@
                     <form id="value_form" action="" method="post">
                         {{csrf_field()}}
                         <div class="form-group">
-                            <label for="exampleInputFile">عنوان ویژگی</label>
+                            <label for="exampleInputFile">عنوان مقدار</label>
                             <input type="text" value="" id="title_value" name="title">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="has_color" onchange="document.getElementById('color_value').disabled = ! this.checked">
+                                رنگ (برای ویژگی هایی که به صورت دایره رنگی نمایش داده می شوند)
+                            </label>
+                            <input type="color" id="color_value" value="#ffffff" disabled>
                         </div>
                         <div class="form-group">
                             <button type="button" onclick="saveData()" class="btn btn-success pull-right">ذخیره</button>
@@ -143,7 +168,8 @@
 
         function edit(modal, item, url){
             item = JSON.parse(item);
-            $('#title').val(item.name);
+            $('#edit_title').val(item.name);
+            $('#edit_display').val(item.display || 'button');
             document.getElementById('edit_form').action = url;
             open_modal(modal);
         }
@@ -160,6 +186,8 @@
         function edit_value(modal, item, url){
             item = JSON.parse(item);
             $("#title_value").val(item.value);
+            $('#has_color').prop('checked', !! item.color);
+            $('#color_value').val(item.color || '#ffffff').prop('disabled', ! item.color);
             document.getElementById('value_form').action = url+'/'+item.id;
             open_modal(modal);
 
@@ -168,6 +196,8 @@
         function saveData(){
             var formData = new FormData();
             formData.append('title', $("#title_value").val());
+            if($('#has_color').is(':checked'))
+                formData.append('color', $('#color_value').val());
 
             $.ajax({
                 type: 'POST',
@@ -176,6 +206,8 @@
                 success: function (result) {
                     if (result.class === 'success'){
                         $("#title_value").val('');
+                        $('#has_color').prop('checked', false);
+                        $('#color_value').prop('disabled', true);
                         document.getElementById('values_area').innerHTML = result.data;
                         document.getElementById('value_form').action = add_value_url;
                     }

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ProvinceSeeder::class,
             FileSizeSeeder::class,
+            VehicleSeeder::class,
             AdminSeeder::class,
             HomeSectionSeeder::class,
         ]);

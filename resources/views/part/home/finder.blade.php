@@ -1,64 +1,65 @@
-{{-- Vehicle finder: brand -> model -> part, submitted as a regular search query --}}
+{{-- Vehicle finder: brand -> model -> part type, from the car_brands / car_models / part_types tables
+     (filled by the view composer in AppServiceProvider). Optional: $selectedBrand, $selectedModel, $selectedPart, $compact --}}
 @php
-    $hlVehicles = [
-        'ایران‌خودرو' => ['پژو 206', 'پژو 207', 'پژو 405', 'پژو پارس', 'سمند', 'دنا', 'رانا', 'تارا', 'هایما'],
-        'سایپا' => ['پراید', 'تیبا', 'ساینا', 'کوییک', 'شاهین', 'اطلس'],
-        'کیا' => ['سراتو', 'اسپورتیج', 'اپتیما', 'ریو'],
-        'هیوندای' => ['النترا', 'سوناتا', 'توسان', 'آزرا', 'اکسنت'],
-        'تویوتا' => ['کمری', 'کرولا', 'پرادو', 'یاریس'],
-        'رنو' => ['ال90', 'ساندرو', 'مگان', 'کپچر'],
-        'ام‌وی‌ام' => ['X22', 'X33', 'MVM 315', 'MVM 110'],
-        'چری' => ['تیگو 7', 'تیگو 5', 'آریزو 5'],
-        'جک' => ['S5', 'J4', 'S3'],
-    ];
-    $hlParts = ['چراغ جلو', 'چراغ عقب', 'کاسه چراغ', 'طلق چراغ', 'چراغ مه‌شکن', 'لامپ LED', 'لامپ زنون', 'دیلایت'];
-    $hlPopular = ['پژو 206', 'پژو 405', 'پراید', 'سمند', 'دنا', 'تیبا', 'پژو پارس', 'ساینا', 'رانا', 'کوییک', 'تارا', 'شاهین'];
+    $selectedBrand = $selectedBrand ?? null;
+    $selectedModel = $selectedModel ?? null;
+    $selectedPart = $selectedPart ?? null;
+    $selectedModels = optional($finderBrands->firstWhere('id', optional($selectedBrand)->id))->models ?? collect();
+    $finderData = $finderBrands->map(function($brand){
+        return ['id' => $brand->id, 'models' => $brand->models->map->only(['id', 'name'])->values()];
+    })->values();
 @endphp
-<section class="hl-finder" id="hlFinder" data-reveal>
-    <div class="hl-finder__head">
-        <span class="hl-finder__icon"><i class="fas fa-car-side"></i></span>
-        <div>
-            <h2 class="hl-finder__title">چراغ مخصوص خودروی خودت رو پیدا کن</h2>
-            <p class="hl-finder__sub">برند، مدل و نوع قطعه رو انتخاب کن تا محصولات سازگار رو ببینی.</p>
+<section class="hl-finder {{ ! empty($compact) ? 'hl-finder--compact' : '' }}" id="hlFinder" @if(empty($compact)) data-reveal @endif>
+    @if(empty($compact))
+        <div class="hl-finder__head">
+            <span class="hl-finder__icon"><i class="fas fa-car-side"></i></span>
+            <div>
+                <h2 class="hl-finder__title">چراغ مخصوص خودروی خودت رو پیدا کن</h2>
+                <p class="hl-finder__sub">برند، مدل و نوع قطعه رو انتخاب کن تا محصولات سازگار رو ببینی.</p>
+            </div>
         </div>
-    </div>
+    @endif
 
-    <form class="hl-finder__form" action="{{route('search')}}" method="get" data-hl-finder>
+    <form class="hl-finder__form" action="{{route('finder')}}" method="get" data-hl-finder>
         <label class="hl-select">
             <span>برند خودرو</span>
-            <select data-hl-brand aria-label="برند خودرو">
+            <select name="brand" data-hl-brand aria-label="برند خودرو">
                 <option value="">انتخاب برند</option>
-                @foreach($hlVehicles as $brand => $models)
-                    <option value="{{$brand}}">{{$brand}}</option>
+                @foreach($finderBrands as $brand)
+                    <option value="{{$brand->id}}" {{optional($selectedBrand)->id == $brand->id ? 'selected' : ''}}>{{$brand->name}}</option>
                 @endforeach
             </select>
         </label>
         <label class="hl-select">
             <span>مدل</span>
-            <select data-hl-model aria-label="مدل خودرو" disabled>
-                <option value="">ابتدا برند را انتخاب کنید</option>
+            <select name="model" data-hl-model aria-label="مدل خودرو" {{$selectedModels->isEmpty() ? 'disabled' : ''}}>
+                <option value="">{{$selectedModels->isEmpty() ? 'ابتدا برند را انتخاب کنید' : 'همه مدل‌ها'}}</option>
+                @foreach($selectedModels as $model)
+                    <option value="{{$model->id}}" {{optional($selectedModel)->id == $model->id ? 'selected' : ''}}>{{$model->name}}</option>
+                @endforeach
             </select>
         </label>
         <label class="hl-select">
             <span>نوع قطعه</span>
-            <select data-hl-part aria-label="نوع قطعه">
+            <select name="part" data-hl-part aria-label="نوع قطعه">
                 <option value="">همه قطعات</option>
-                @foreach($hlParts as $part)
-                    <option value="{{$part}}">{{$part}}</option>
+                @foreach($finderParts as $part)
+                    <option value="{{$part->id}}" {{optional($selectedPart)->id == $part->id ? 'selected' : ''}}>{{$part->name}}</option>
                 @endforeach
             </select>
         </label>
-        <input type="hidden" name="q" value="">
         <button type="submit" class="mp-btn hl-finder__submit"><i class="fas fa-search"></i>جستجو</button>
     </form>
 
-    <div class="hl-finder__popular">
-        <span class="hl-finder__label">خودروهای پرطرفدار</span>
-        <div class="hl-chips">
-            @foreach($hlPopular as $model)
-                <a class="hl-chip" href="{{route('search', ['q' => $model])}}">{{$model}}</a>
-            @endforeach
+    @if(empty($compact) && $finderPopular->isNotEmpty())
+        <div class="hl-finder__popular">
+            <span class="hl-finder__label">خودروهای پرطرفدار</span>
+            <div class="hl-chips">
+                @foreach($finderPopular as $model)
+                    <a class="hl-chip" href="{{route('finder', ['brand' => $model->car_brand_id, 'model' => $model->id])}}">{{$model->name}}</a>
+                @endforeach
+            </div>
         </div>
-    </div>
-    <script type="application/json" data-hl-vehicles>{!! json_encode($hlVehicles, JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
+    <script type="application/json" data-hl-vehicles>@json($finderData)</script>
 </section>

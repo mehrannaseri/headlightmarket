@@ -152,7 +152,7 @@ class TorobPay extends AbstractPaymentGateway
     public static function cartFingerprint($cart): string
     {
         return hash('sha256', json_encode($cart->items->sortBy('id')->map(function ($item) {
-            return [(int)$item->id, (int)$item->product_id, (int)$item->value_id,
+            return [(int)$item->id, (int)$item->product_id, (int)$item->variant_id,
                 (int)$item->quantity, (int)$item->amount, (int)$item->discount];
         })->values()->all()));
     }

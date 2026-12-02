@@ -49,3 +49,25 @@
     }, {rootMargin: '0px 0px -8% 0px', threshold: 0.05});
     items.forEach(function (el) { io.observe(el); });
 })();
+
+// Vehicle finder (part/home/finder.blade.php): the brand fills the model list;
+// submitting with neither a brand nor a part type chosen does nothing.
+(function () {
+    document.querySelectorAll('[data-hl-finder]').forEach(function (form) {
+        var data = JSON.parse(form.parentNode.querySelector('[data-hl-vehicles]').textContent);
+        var brand = form.querySelector('[data-hl-brand]');
+        var model = form.querySelector('[data-hl-model]');
+        var part = form.querySelector('[data-hl-part]');
+        brand.addEventListener('change', function () {
+            var found = data.filter(function (item) { return String(item.id) === brand.value; })[0];
+            var models = found ? found.models : [];
+            model.innerHTML = '';
+            model.appendChild(new Option(models.length ? 'همه مدل‌ها' : 'ابتدا برند را انتخاب کنید', ''));
+            models.forEach(function (item) { model.appendChild(new Option(item.name, item.id)); });
+            model.disabled = !models.length;
+        });
+        form.addEventListener('submit', function (e) {
+            if (!brand.value && !part.value) { e.preventDefault(); brand.focus(); }
+        });
+    });
+})();

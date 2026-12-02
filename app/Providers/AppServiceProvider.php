@@ -39,6 +39,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // Vehicle finder and hero quick links: active brands (with active models) and part types.
+        \Illuminate\Support\Facades\View::composer(['part.home.finder', 'part.home.hero'], function ($view) {
+            $request = request();
+            if (!$request->attributes->has('vehicle_finder')) {
+                $brands = \App\Models\CarBrand::active()
+                    ->with(['models' => function ($query) { $query->where('status', 1); }])->get()
+                    ->filter(function ($brand) { return $brand->models->isNotEmpty(); })->values();
+                $request->attributes->set('vehicle_finder', [
+                    'finderBrands' => $brands,
+                    'finderParts' => \App\Models\PartType::active()->get(),
+                    'finderPopular' => $brands->flatMap(function ($brand) { return $brand->models->where('is_popular', 1); })->values(),
+                ]);
+            }
+            $view->with($request->attributes->get('vehicle_finder'));
+        });
+
         \Illuminate\Support\Facades\View::composer('panel.part.pending-buyer-comments', function ($view) {
             $admin = auth('admin')->user();
             $canSee = $admin && (int) $admin->full_access !== 3;
