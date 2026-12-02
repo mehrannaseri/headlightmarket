@@ -1,0 +1,94 @@
+<IfModule mod_rewrite.c>
+#    <IfModule mod_negotiation.c>
+#        Options -MultiViews -Indexes
+#    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteBase /
+    RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+    RewriteRule ^(.*)$ http://%1/$1 [R=301,L]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Handle Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<filesMatch ".(ico|pdf|flv|jpg|jpeg|png|gif|js|css|swf|ttf|svg)$">
+    Header set Cache-Control "public, max-age=4592000"
+    <IfModule mod_expires.c>
+      ExpiresActive On
+        ExpiresDefault  "access plus 1 month"
+      # Images
+      ExpiresByType image/jpeg "access plus 1 month"
+      ExpiresByType image/gif "access plus 1 year"
+      ExpiresByType image/png "access plus 1 year"
+      ExpiresByType image/webp "access plus 1 year"
+      ExpiresByType image/svg+xml "access plus 1 year"
+      ExpiresByType image/x-icon "access plus 1 year"
+      ExpiresByType image/aspx "access plus 1 year"
+
+      # Video
+      ExpiresByType video/mp4 "access plus 1 year"
+      ExpiresByType video/mpeg "access plus 1 year"
+
+      # CSS, JavaScript
+      #ExpiresByType text/css "access plus 1 month"
+      ExpiresByType text/javascript "access plus 1 month"
+      ExpiresByType text/x-javascript "access plus 1 month"
+      ExpiresByType application/javascript "access plus 1 month"
+
+      # Others
+      ExpiresByType application/pdf "access plus 1 month"
+      ExpiresByType application/x-shockwave-flash "access plus 1 month"
+      ExpiresByType text/x-cross-domain-policy    "access plus 1 week"
+      # Fonts
+      ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+        ExpiresByType application/x-font-ttf "access plus 1 year"
+        ExpiresByType application/x-font-opentype "access plus 1 year"
+        ExpiresByType application/x-font-woff "access plus 1 year"
+        ExpiresByType image/svg+xml "access plus 1 year"
+    </IfModule>
+</filesMatch>
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+ # Images
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+
+  # Video
+  ExpiresByType video/webm "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType video/mpeg "access plus 1 year"
+
+  # Fonts
+  ExpiresByType font/ttf "access plus 1 year"
+  ExpiresByType font/otf "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType application/font-woff "access plus 1 year"
+
+  # CSS, JavaScript
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+
+  # Others
+  ExpiresByType application/pdf "access plus 1 month"
+  ExpiresByType image/vnd.microsoft.icon "access plus 1 year"
+</IfModule>

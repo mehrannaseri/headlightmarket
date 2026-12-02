@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\panel;
+
+use App\Libraries\Helper;
+use App\Models\FileSize;
+use App\Http\Controllers\Controller;
+use App\Libraries\FileManager;
+use App\Models\File;
+use Illuminate\Http\Request;
+use Illuminate\Mail\Transport\SesTransport;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\View;
+use Illuminate\Validation\ValidationException;
+use Spatie\LaravelImageOptimizer\Facades\ImageOptimizer;
+
+class FileController extends Controller
+{
+    public function index()
+    {
+        $images = File::with('size')->withCount('models')->where('type', 'IMAGE')->orderByDesc('created_at')->paginate(72);
+
+        $videos = File::where('type', 'VIDEO')->orderByDesc('created_at')->paginate(72);
+        $sizes = FileSize::all();
+
+        if(request()->ajax()){
+            return View::make('panel.part.image_section', ['files' => $images])->render();
+        }
+        return view('panel.file.index', compact('images', 'videos', 'sizes'));
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'images' => 'required',
+            'alt' => 'nullable|string'
+        ]);
+        if($validator->fails())
+            throw new ValidationException($validator);
+
+        FileManager::add($request->size, $request->alt, $request->file('images'));
+        return back()->with('success', 'فایل آپلود شد');
+    }
+
+    public function addSize(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required',
+            'width' => 'required|numeric',
+            'height' => 'required|numeric',
+        ]);
+        if($validator->fails())
+            throw new ValidationException($validator);
+        $size = FileSize::getSize($request);
+        if($size AND $request->id == 0)
+            return back()->with('warning', 'وجود دارد');
+        if($request->id == 0)
+            FileSize::create($request->all());
+        else
+            FileSize::where('id', $request->id)->update($request->only(['name', 'width', 'height']));
+        return back()->with('success', 'اضافه شد');
+    }
+
+    public function Optimize()
+    {
+        $files = File::where('optimized', 0)->get();
+        if(! $files)
+            return back()->with('warning', 'فایل جدیدی برای بهینه کردن وجود ندارد');
+        foreach ($files as $file){
+            $size = \filesize(storage_path('app\\public\\'.str_replace('/', "\\", $file->url)));
+            ImageOptimizer::optimize(storage_path('app\\public\\'.str_replace('/', "\\", $file->url)));
+            $file->update([
+                'optimized' => 1
+            ]);
+            $new_size = \filesize(storage_path('app\\public\\'.str_replace('/', "\\", $file->url)));
+            dd($size - $new_size);
+        }
+    }
+
+    public function delete($id)
+    {
+       $file = File::find($id);
+
+       FileManager::remove($file);
+
+        return response()->json(['code' => 100, 'class' => 'success', 'msg' => 'فایل حذف شد']);
+    }
+}
