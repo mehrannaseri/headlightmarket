@@ -105,6 +105,7 @@
     @endif
 
     {{-- ============ Categories ============ --}}
+    @if(sizeof($categories))
     <section class="mp-section mp-cats" data-reveal>
         <header class="mp-section__head">
             <h2 class="mp-section__title">خرید بر اساس دسته‌بندی</h2>
@@ -133,6 +134,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     {{-- ============ Middle banners (bento) ============ --}}
     @if( sizeof($middle_banners['right']) == 2 AND sizeof($middle_banners['center']) == 1 AND sizeof($middle_banners['left']) == 2)
@@ -233,6 +235,9 @@
             @include('part.home.guide')
         @endif
     @endforeach
+    @if($sections->isEmpty())
+        @include('part.home.guide')
+    @endif
 
     @include('part.home.consult')
 

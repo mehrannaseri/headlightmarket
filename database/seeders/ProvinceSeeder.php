@@ -1,5 +1,6 @@
 <?php
 
+namespace Database\Seeders;
 
 use App\Models\City;
 use App\Models\Province;
@@ -12,6 +13,9 @@ class ProvinceSeeder extends Seeder
      */
     public function run(): void
     {
+        if(Province::exists())
+            return;
+
         $provinces = file_get_contents(public_path('cities.json'));
         $provinces = json_decode($provinces);
         foreach ($provinces as $pro){

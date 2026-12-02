@@ -32,7 +32,9 @@ class HomeController extends Controller
             ->where('publication_at', '<=', \Morilog\Jalali\Jalalian::now()->format('Y-m-d H:i:s'))
             ->orWhere('publication_at', NULL)->orderByDesc('publication_at')->limit(3)->get();
 
-        $sections = HomeSection::with('contents.content')->orderBy('position')->get();
+        // sections with nothing in them have no content type to render (and would break the view)
+        $sections = HomeSection::with('contents.content')->orderBy('position')->get()
+            ->filter(function($section){ return $section->contents->isNotEmpty(); })->values();
 
         return view('index',
             compact('sliders', 'top_banners', 'categories', 'middle_banners', 'bottom_banners', 'blogs', 'sections'));
