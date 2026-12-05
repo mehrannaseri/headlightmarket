@@ -196,4 +196,28 @@ class CategoryController extends Controller
         ]);
         return response()->json(['status' => 'success', 'msg' => 'انجام شد']);
     }
+
+    /** Show the category under «نوع قطعه» in the vehicle finder. */
+    public function Finder(Request $request)
+    {
+        $category = Category::withTrashed()->find($request->id);
+        if(! $category)
+            return response()->json(['status' => 'danger', 'msg' => 'خطای داخلی']);
+        $category->update([
+            'in_finder' => $request->status ? 1 : 0
+        ]);
+        return response()->json(['status' => 'success', 'msg' => 'انجام شد']);
+    }
+
+    /** Products of the category can be added to the cart and paid online (otherwise "call for price"). */
+    public function OnlinePay(Request $request)
+    {
+        $category = Category::withTrashed()->find($request->id);
+        if(! $category)
+            return response()->json(['status' => 'danger', 'msg' => 'خطای داخلی']);
+        $category->update([
+            'online_pay' => $request->status ? 1 : 0
+        ]);
+        return response()->json(['status' => 'success', 'msg' => 'انجام شد']);
+    }
 }

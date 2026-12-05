@@ -65,7 +65,7 @@ class ProductController extends Controller
 
         if(! $product)
             return abort(404);
-        $product->loadMissing('variant_attributes', 'variants.values', 'carModels', 'partType');
+        $product->loadMissing('variant_attributes', 'variants.values', 'carModels');
 
         if($product->metaTag !== NULL AND $product->metaTag->flag != NULL AND $title != $product->metaTag->flag)
             return redirect(Helper::link($product), 301);

@@ -10,7 +10,6 @@ use App\Models\CarBrand;
 use App\Models\Category;
 use App\Models\FileModel;
 use App\Models\Label;
-use App\Models\PartType;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Tag;
@@ -24,23 +23,58 @@ use PHPUnit\Exception;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $cats = Category::all();
-        $query = Product::withTrashed()->with('categories', 'file', 'price', 'discount', 'files')
+        $carBrands = CarBrand::with('models')->orderBy('position')->orderBy('id')->get();
+
+        $query = Product::withTrashed()
+            ->with('categories', 'file.data', 'price', 'discount', 'carModels', 'variant_attributes')
+            ->withCount('variants')
             ->orderByDesc('created_at');
-        if(isset($_GET['cat'])){
-            $category = Category::withTrashed()->find($_GET['cat']);
-            $childs = $category->child();
-            $childs = $childs->pluck('id')->toArray();
-            $query->whereHas('categories', function($query) use ($childs){
-               $query->where('id', $_GET['cat'])->orWhereIn('id', $childs);
+
+        if($request->filled('q')){
+            $q = '%'.trim($request->q).'%';
+            $query->where(function($query) use ($q){
+                $query->where('name', 'like', $q)->orWhere('model', 'like', $q);
             });
         }
+        if($request->filled('cat')){
+            $category = Category::withTrashed()->find($request->cat);
+            if($category){
+                $ids = $category->descendantIds();
+                $query->whereHas('categories', function($query) use ($ids){
+                    $query->whereIn('categories.id', $ids);
+                });
+            }
+        }
+        if($request->filled('model')){
+            $query->whereHas('carModels', function($query) use ($request){ $query->where('car_models.id', $request->model); });
+        }
+        elseif($request->filled('brand')){
+            $query->whereHas('carModels', function($query) use ($request){ $query->where('car_models.car_brand_id', $request->brand); });
+        }
+        if($request->input('fitment') === 'none')
+            $query->doesntHave('carModels');
+        if($request->input('type') === 'variable')
+            $query->has('variant_attributes');
+        elseif($request->input('type') === 'simple')
+            $query->doesntHave('variant_attributes');
+        if($request->input('status') === 'active')
+            $query->whereNull('deleted_at');
+        elseif($request->input('status') === 'inactive')
+            $query->whereNotNull('deleted_at');
 
-        $products = $query->paginate(10);
+        $products = $query->paginate(20)->withQueryString();
 
-        return view('panel/product/index', compact('products', 'cats'));
+        // price range of the variants of the listed variable products
+        $variantPrices = DB::table('prices')
+            ->whereIn('product_id', $products->pluck('id'))->whereNotNull('variant_id')->whereNull('end_at')
+            ->whereIn('variant_id', function($query){ $query->select('id')->from('product_variants')->whereNull('deleted_at'); })
+            ->selectRaw('product_id, MIN(value) as min_price, MAX(value) as max_price')
+            ->groupBy('product_id')->get()->keyBy('product_id');
+
+        return view('panel/product/index', compact('products', 'cats', 'carBrands', 'variantPrices'));
     }
 
     public function addImage(Request $request)
@@ -58,9 +92,8 @@ class ProductController extends Controller
     public function create()
     {
         $cats = Category::all();
-        $partTypes = PartType::orderBy('position')->orderBy('id')->get();
         $carBrands = CarBrand::with('models')->orderBy('position')->orderBy('id')->get();
-        return view('panel/product/add', compact('cats', 'partTypes', 'carBrands'));
+        return view('panel/product/add', compact('cats', 'carBrands'));
     }
 
     public function store(Request $request)
@@ -72,7 +105,6 @@ class ProductController extends Controller
             'quantity' => 'required|min:0',
             'detail' => 'nullable',
             'images' => 'required',
-            'part_type' => 'nullable|exists:part_types,id',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
         ],[
@@ -96,7 +128,9 @@ class ProductController extends Controller
             $product->delete();
 
             DB::commit();
-            return back()->with('success', 'محصول جدید اضافه شد');
+            // next step: values, combinations (e.g. color and socket), price and stock
+            return redirect()->to('panel/products/attribute/'.$product->id)
+                ->with('success', 'محصول جدید اضافه شد (غیرفعال). حالا ویژگی ها، قیمت و موجودی را تعیین کنید و سپس از لیست محصولات فعالش کنید.');
         }
         catch (\Exception $exception){
             DB::rollBack();
@@ -211,11 +245,12 @@ class ProductController extends Controller
         DB::beginTransaction();
         try{
             $product = Product::withTrashed()->find($request->product);
-            if($product->isVariable()){
+            // a variable product is priced per combination; only its discount is set here
+            if($product->isVariable() AND $request->filled('price')){
                 DB::rollBack();
                 return response()->json([
                     'code' => 0,
-                    'msg' => 'قیمت این محصول بر اساس ویژگی تعیین می شود؛ از بخش ویژگی ها تغییر دهید',
+                    'msg' => 'قیمت این محصول بر اساس ترکیب ویژگی ها تعیین می شود؛ از صفحه «ویژگی ها، قیمت و موجودی» تغییر دهید',
                     'class' => 'error'
                 ]);
             }
@@ -249,9 +284,8 @@ class ProductController extends Controller
     {
         $cats = Category::all();
         $product = Product::withTrashed()->with('metaTag', 'categories', 'carModels')->find($id);
-        $partTypes = PartType::orderBy('position')->orderBy('id')->get();
         $carBrands = CarBrand::with('models')->orderBy('position')->orderBy('id')->get();
-        return view('panel.product.edit', compact('product', 'cats', 'partTypes', 'carBrands'));
+        return view('panel.product.edit', compact('product', 'cats', 'carBrands'));
     }
 
     public function update($id, Request $request)
@@ -264,7 +298,6 @@ class ProductController extends Controller
             'category.*' => 'required|numeric|exists:categories,id',
             'detail' => 'nullable',
             'quantity' => 'required|min:0',
-            'part_type' => 'nullable|exists:part_types,id',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
         ],[

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ProvinceSeeder::class,
             FileSizeSeeder::class,
             VehicleSeeder::class,
+            CategorySeeder::class,
             AdminSeeder::class,
             HomeSectionSeeder::class,
         ]);

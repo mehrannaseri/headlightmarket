@@ -84,11 +84,6 @@ class Product extends Model
         return $this->belongsToMany(CarModel::class)->with('brand');
     }
 
-    public function partType()
-    {
-        return $this->belongsTo(PartType::class);
-    }
-
     public function specifications()
     {
         return $this->hasMany(Specification::class);
@@ -106,7 +101,6 @@ class Product extends Model
             return self::create([
                 'name' => $request->title,
                 'model' => $request->model,
-                'part_type_id' => $request->part_type ?: null,
                 'detail' => $request->detail,
                 'quantity' => $request->quantity,
             ]);
@@ -182,7 +176,6 @@ class Product extends Model
         $data = [
             'name' => $request->title,
             'model' => $request->model,
-            'part_type_id' => $request->part_type ?: null,
             'detail' => $request->detail,
         ];
         // stock of a variable product is the sum of its variants (see saveVariants)

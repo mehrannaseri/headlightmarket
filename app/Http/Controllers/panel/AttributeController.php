@@ -26,12 +26,16 @@ class AttributeController extends Controller
 
     public function add_value(Attribute $attribute, Request $request)
     {
+        if(trim((string) $request->title) === '')
+            return response()->json(['class' => 'error', 'msg' => 'عنوان مقدار را وارد کنید']);
+
         $value = Value::add($attribute, $request->title, $this->color($request));
         if($value){
             return response()->json([
                 'class' => 'success',
                 'msg' => 'افزوده شد',
-                'data' => $this->get_value($attribute->id)
+                'data' => $this->get_value($attribute->id),
+                'value' => $value->only(['id', 'value', 'color']),
             ]);
         }
         else{

@@ -3,13 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\CarBrand;
-use App\Models\PartType;
 use Illuminate\Database\Seeder;
 
 class VehicleSeeder extends Seeder
 {
     /**
-     * Starter list of car brands/models and part types for the vehicle finder.
+     * Starter list of car brands and models for the vehicle finder.
      * Existing rows are left untouched, so edits made in the panel survive a re-run.
      */
     public function run(): void
@@ -26,7 +25,6 @@ class VehicleSeeder extends Seeder
             ['جک', 'JAC', ['S5', 'J4', 'S3']],
         ];
         $popular = ['پژو 206', 'پژو 405', 'پراید', 'سمند', 'دنا', 'تیبا', 'پژو پارس', 'ساینا', 'رانا', 'کوییک', 'تارا', 'شاهین'];
-        $parts = ['چراغ جلو', 'چراغ عقب', 'کاسه چراغ', 'طلق چراغ', 'چراغ مه‌شکن', 'لامپ LED', 'لامپ زنون', 'دیلایت'];
 
         foreach ($vehicles as $brandPosition => [$name, $nameEn, $models]) {
             $brand = CarBrand::firstOrCreate(['name' => $name], ['name_en' => $nameEn, 'position' => $brandPosition]);
@@ -36,10 +34,6 @@ class VehicleSeeder extends Seeder
                     'is_popular' => in_array($model, $popular),
                 ]);
             }
-        }
-
-        foreach ($parts as $position => $name) {
-            PartType::firstOrCreate(['name' => $name], ['position' => $position]);
         }
     }
 }

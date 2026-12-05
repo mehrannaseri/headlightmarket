@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
-    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl3')}}">
+    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl4')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">
 </head>
 <body class="mp-blog-page">

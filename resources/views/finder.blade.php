@@ -23,12 +23,12 @@ $vehicle = $selectedModel ? $selectedModel->name : optional($selectedBrand)->nam
         @include('part.home.finder', ['compact' => true])
     </section>
 
-    @if($partChips->isNotEmpty())
+    @if($categoryChips->isNotEmpty())
         <nav class="hl-chips mp-finder-parts" aria-label="نوع قطعه">
-            <a class="hl-chip {{$selectedPart ? '' : 'is-active'}}" href="{{route('finder', ['brand' => optional($selectedBrand)->id, 'model' => optional($selectedModel)->id])}}">همه قطعات</a>
-            @foreach($partChips as $chip)
-                <a class="hl-chip {{optional($selectedPart)->id == $chip->id ? 'is-active' : ''}}"
-                   href="{{route('finder', ['brand' => optional($selectedBrand)->id, 'model' => optional($selectedModel)->id, 'part' => $chip->id])}}">{{$chip->name}}<small>{{number_format($partCounts[$chip->id])}}</small></a>
+            <a class="hl-chip {{$selectedCategory ? '' : 'is-active'}}" href="{{route('finder', ['brand' => optional($selectedBrand)->id, 'model' => optional($selectedModel)->id])}}">همه قطعات</a>
+            @foreach($categoryChips as $chip)
+                <a class="hl-chip {{optional($selectedCategory)->id == $chip->id ? 'is-active' : ''}}"
+                   href="{{route('finder', ['brand' => optional($selectedBrand)->id, 'model' => optional($selectedModel)->id, 'category' => $chip->id])}}">{{$chip->title}}<small>{{number_format($chip->total)}}</small></a>
             @endforeach
         </nav>
     @endif

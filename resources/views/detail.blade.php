@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{asset('css/satisfaction.css')}}">
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
     <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl2')}}">
-    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl3')}}">
+    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl4')}}">
 </head>
 <body class="mp-pdp-page">
 @include('part.header')
@@ -109,9 +109,6 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
         {{-- Info --}}
         <div class="mp-pdp__info">
             <div class="mp-pdp__meta">
-                @if($product->partType && $product->partType->status)
-                    <a class="mp-pill mp-pill--part" href="{{route('finder', ['part' => $product->partType->id])}}"><i class="fas fa-lightbulb"></i>{{$product->partType->name}}</a>
-                @endif
                 @if($brand)
                     <span class="mp-pill mp-pill--brand"><i class="fas fa-certificate"></i>{{$brand}}</span>
                 @endif

@@ -51,8 +51,30 @@ class VehicleController extends Controller
     public function storeModel($id, Request $request)
     {
         $brand = CarBrand::findOrFail($id);
-        $brand->models()->create($this->modelData($request, $brand->id));
-        return back()->with('success', 'مدل اضافه شد');
+        if(! $request->filled('names')){
+            $brand->models()->create($this->modelData($request, $brand->id));
+            return back()->with('success', 'مدل اضافه شد');
+        }
+
+        // several models at once, one per line; existing names are skipped
+        $names = collect(preg_split('/\r\n|\r|\n/', $request->names))
+            ->map(function($name){ return trim($name); })->filter()->unique()
+            ->filter(function($name){ return mb_strlen($name) <= 80; });
+        $existing = $brand->models()->pluck('name')->all();
+        $position = (int) CarModel::where('car_brand_id', $brand->id)->max('position');
+        $added = 0;
+        foreach($names as $name){
+            if(in_array($name, $existing))
+                continue;
+            $brand->models()->create([
+                'name' => $name,
+                'position' => ++$position,
+                'is_popular' => $request->boolean('is_popular'),
+                'status' => $request->boolean('status'),
+            ]);
+            $added++;
+        }
+        return back()->with($added ? 'success' : 'warning', $added ? $added.' مدل اضافه شد' : 'مدل جدیدی اضافه نشد (خالی یا تکراری بود)');
     }
 
     public function updateModel($id, Request $request)

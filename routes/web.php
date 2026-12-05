@@ -137,6 +137,8 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
 
         Route::post('/menu', 'CategoryController@AddMenu');
         Route::post('/selected', 'CategoryController@Select');
+        Route::post('/finder', 'CategoryController@Finder');
+        Route::post('/online-pay', 'CategoryController@OnlinePay');
     });
 
     Route::group(['prefix' => 'orders', 'middleware' => 'auth:admin'], function(){
@@ -195,12 +197,6 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::post('/brands/{id}/models', 'VehicleController@storeModel');
         Route::post('/models/{id}', 'VehicleController@updateModel');
         Route::post('/models/{id}/remove', 'VehicleController@destroyModel');
-    });
-    Route::group(['prefix' => 'part-types', 'middleware' => 'auth:admin'], function(){
-        Route::get('/', 'PartTypeController@index');
-        Route::post('/', 'PartTypeController@store');
-        Route::post('/{id}', 'PartTypeController@update');
-        Route::post('/{id}/remove', 'PartTypeController@destroy');
     });
     Route::group(['prefix' => 'banners', 'middleware' => 'auth:admin'], function(){
         Route::get('/', 'BannerController@index');

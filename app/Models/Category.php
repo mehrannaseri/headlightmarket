@@ -44,6 +44,14 @@ class Category extends Model
         return $this->where('parent_id', $this->id)->orderByDesc('id');
     }
 
+    /** Ids of this category and all of its subcategories (their coding starts with this one's). */
+    public function descendantIds()
+    {
+        if(! $this->coding)
+            return collect([$this->id]);
+        return self::where('coding', 'like', $this->coding.'%')->pluck('id');
+    }
+
     public function parent()
     {
         return $this->belongsTo(Category::class, 'parent_id');

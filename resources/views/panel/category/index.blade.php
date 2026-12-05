@@ -17,6 +17,8 @@
                             <th>پرنت</th>
                             <th>نمایش در منو</th>
                             <th>دسته منتخب</th>
+                            <th title="در «نوع قطعه» جستجوی خودروی صفحه اصلی نمایش داده شود؛ زیردسته ها هم شامل می شوند">جستجوی خودرو</th>
+                            <th title="محصولات این دسته به سبد خرید اضافه و آنلاین پرداخت می شوند؛ در غیر این صورت فقط «تماس بگیرید» نمایش داده می شود">خرید آنلاین</th>
                             <th>متن سئو</th>
                             <th></th>
                         </tr>
@@ -32,6 +34,12 @@
                                 </td>
                                 <td>
                                     <input type="checkbox" id="selected{{$item->id}}" onclick="Selected('{{$item->id}}')" {{$item->selected == 1 ? 'checked' : ''}}>
+                                </td>
+                                <td>
+                                    <input type="checkbox" id="finder{{$item->id}}" onclick="toggleFinder('{{$item->id}}')" {{$item->in_finder == 1 ? 'checked' : ''}}>
+                                </td>
+                                <td>
+                                    <input type="checkbox" id="online{{$item->id}}" onclick="toggleFlag('online', '{{asset('panel/categories/online-pay')}}', '{{$item->id}}')" {{$item->online_pay == 1 ? 'checked' : ''}}>
                                 </td>
                                 <td>{!! $item->seo_text != NULL ? '<span class="label label-success">دارد</span>' : '<span class="label label-warning">ندارد</span>' !!}</td>
                                 <td>
@@ -77,7 +85,7 @@
             success:function(data) {
                 $.notify(
                     data.msg,
-                    result.status,
+                    data.status,
                     { position:"right" }
                 );
             }
@@ -101,9 +109,24 @@
             success:function(data) {
                 $.notify(
                     data.msg,
-                    result.status,
+                    data.status,
                     { position:"right" }
                 );
+            }
+        });
+    }
+    function toggleFinder(id){
+        toggleFlag('finder', '{{asset('panel/categories/finder')}}', id);
+    }
+    function toggleFlag(prefix, url, id){
+        $.ajax({
+            type:'POST',
+            dataType: 'json',
+            url: url,
+            headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+            data: {'id' : id, 'status' : document.getElementById(prefix+id).checked ? 1 : 0},
+            success:function(data) {
+                $.notify(data.msg, data.status, { position:"right" });
             }
         });
     }

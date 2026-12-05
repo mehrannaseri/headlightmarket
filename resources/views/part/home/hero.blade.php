@@ -18,11 +18,12 @@
                 <i class="fab fa-whatsapp"></i>مشاوره رایگان
             </a>
         </div>
-        @if($finderParts->isNotEmpty())
+        @php($quickCategories = $finderCategories->filter(function($category){ return $category->metaTag; })->take(5))
+        @if($quickCategories->isNotEmpty())
             <div class="hl-hero__quick">
                 <span>جستجوی پرطرفدار:</span>
-                @foreach($finderParts->take(5) as $part)
-                    <a href="{{route('finder', ['part' => $part->id])}}">{{$part->name}}</a>
+                @foreach($quickCategories as $category)
+                    <a href="{{\App\Libraries\Helper::link($category)}}">{{$category->title}}</a>
                 @endforeach
             </div>
         @endif

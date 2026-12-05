@@ -4,7 +4,7 @@
     {!! \App\Libraries\Seo::metaTag(get_class($blog), $blog->id, $blog) !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
-    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl3')}}">
+    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl4')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">
     {!! $blog_schema !!}
     <script type="application/ld+json">{!! json_encode([

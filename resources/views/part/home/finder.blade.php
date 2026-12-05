@@ -1,9 +1,9 @@
-{{-- Vehicle finder: brand -> model -> part type, from the car_brands / car_models / part_types tables
-     (filled by the view composer in AppServiceProvider). Optional: $selectedBrand, $selectedModel, $selectedPart, $compact --}}
+{{-- Vehicle finder: brand -> model -> part type (the categories marked "in_finder"), filled by the view
+     composer in AppServiceProvider. Optional: $selectedBrand, $selectedModel, $selectedCategory, $compact --}}
 @php
     $selectedBrand = $selectedBrand ?? null;
     $selectedModel = $selectedModel ?? null;
-    $selectedPart = $selectedPart ?? null;
+    $selectedCategory = $selectedCategory ?? null;
     $selectedModels = optional($finderBrands->firstWhere('id', optional($selectedBrand)->id))->models ?? collect();
     $finderData = $finderBrands->map(function($brand){
         return ['id' => $brand->id, 'models' => $brand->models->map->only(['id', 'name'])->values()];
@@ -41,10 +41,10 @@
         </label>
         <label class="hl-select">
             <span>نوع قطعه</span>
-            <select name="part" data-hl-part aria-label="نوع قطعه">
+            <select name="category" data-hl-part aria-label="نوع قطعه">
                 <option value="">همه قطعات</option>
-                @foreach($finderParts as $part)
-                    <option value="{{$part->id}}" {{optional($selectedPart)->id == $part->id ? 'selected' : ''}}>{{$part->name}}</option>
+                @foreach($finderCategories as $category)
+                    <option value="{{$category->id}}" {{optional($selectedCategory)->id == $category->id ? 'selected' : ''}}>{{$category->title}}</option>
                 @endforeach
             </select>
         </label>

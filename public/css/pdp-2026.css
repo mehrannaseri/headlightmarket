@@ -357,7 +357,6 @@ a.mp-pill:hover { background: var(--mp-primary-50); color: var(--mp-primary) !im
 .mp-fitment .mp-pdp__subtitle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .mp-fitment .mp-pdp__subtitle i { color: var(--mp-led); }
 .mp-fitment .hl-chip { height: 30px; padding: 0 12px; font-size: 12.5px; }
-.mp-pill--part { background: rgba(var(--mp-accent-rgb), .12); box-shadow: inset 0 0 0 1px rgba(var(--mp-accent-rgb), .4); color: var(--mp-accent) !important; }
 
 /* ---------- Variant picker (part/variant-picker.blade.php) ---------- */
 .mp-variant-price { display: contents; }

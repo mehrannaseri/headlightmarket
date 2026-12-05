@@ -69,9 +69,14 @@
                         <h4 class="modal-title" id="model_modal_title">مدل جدید</h4>
                     </div>
                     <div class="modal-body">
-                        <div class="form-group">
+                        <div class="form-group" id="model_name_group">
                             <label for="model_name">نام مدل</label>
-                            <input type="text" id="model_name" name="name" class="form-control" maxlength="80" required placeholder="مثلا پژو 206">
+                            <input type="text" id="model_name" name="name" class="form-control" maxlength="80" placeholder="مثلا پژو 206">
+                        </div>
+                        <div class="form-group" id="model_names_group">
+                            <label for="model_names">نام مدل ها</label>
+                            <textarea id="model_names" name="names" class="form-control" rows="6" placeholder="هر مدل در یک خط، مثلا:&#10;پژو 206&#10;پژو 207&#10;پژو 405"></textarea>
+                            <p class="help-block">مدل هایی که از قبل وجود دارند نادیده گرفته می شوند.</p>
                         </div>
                         <div class="form-group">
                             <label for="model_position">ترتیب</label>
@@ -101,6 +106,12 @@
             form.action = model ? '{{asset('panel/vehicles/models')}}/' + model.id : '{{asset('panel/vehicles/brands/'.$brand->id.'/models')}}';
             document.getElementById('model_modal_title').innerText = model ? 'ویرایش مدل' : 'مدل جدید';
             document.getElementById('model_name').value = model ? model.name : '';
+            document.getElementById('model_names').value = '';
+            // a new model form takes several names at once, one per line
+            document.getElementById('model_name_group').style.display = model ? '' : 'none';
+            document.getElementById('model_names_group').style.display = model ? 'none' : '';
+            document.getElementById('model_name').required = !! model;
+            document.getElementById('model_names').required = ! model;
             document.getElementById('model_position').value = model ? model.position : 0;
             document.getElementById('model_popular').checked = model ? !! model.is_popular : false;
             document.getElementById('model_status').checked = model ? !! model.status : true;

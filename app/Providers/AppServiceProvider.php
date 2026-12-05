@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Vehicle finder and hero quick links: active brands (with active models) and part types.
+        // Vehicle finder and hero quick links: active brands (with active models) and the categories marked "in_finder".
         \Illuminate\Support\Facades\View::composer(['part.home.finder', 'part.home.hero'], function ($view) {
             $request = request();
             if (!$request->attributes->has('vehicle_finder')) {
@@ -48,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
                     ->filter(function ($brand) { return $brand->models->isNotEmpty(); })->values();
                 $request->attributes->set('vehicle_finder', [
                     'finderBrands' => $brands,
-                    'finderParts' => \App\Models\PartType::active()->get(),
+                    'finderCategories' => \App\Models\Category::with('metaTag')->where('in_finder', 1)->orderBy('coding')->get(),
                     'finderPopular' => $brands->flatMap(function ($brand) { return $brand->models->where('is_popular', 1); })->values(),
                 ]);
             }

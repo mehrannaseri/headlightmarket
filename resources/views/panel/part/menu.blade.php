@@ -137,18 +137,11 @@
                         <span class="pull-left-container"></span>
                     </a>
                 </li>
-                <li class="treeview">
-                    <a href="#">
-                        <i class="fa fa-car"></i>
-                        <span>خودرو و نوع قطعه</span>
-                        <span class="pull-left-container">
-              <i class="fa fa-angle-right pull-left"></i>
-            </span>
+                <li>
+                    <a href="{{asset('panel/vehicles')}}">
+                        <i class="fa fa-car"></i> <span>برند و مدل خودرو</span>
+                        <span class="pull-left-container"></span>
                     </a>
-                    <ul class="treeview-menu">
-                        <li><a href="{{asset('panel/vehicles')}}"><i class="fa fa-circle-o"></i>برند و مدل خودرو</a></li>
-                        <li><a href="{{asset('panel/part-types')}}"><i class="fa fa-circle-o"></i>نوع قطعه</a></li>
-                    </ul>
                 </li>
                 <li class="treeview">
                     <a href="#">
