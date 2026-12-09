@@ -3,6 +3,7 @@
 namespace App\ThirdParty\Payment;
 
 use App\Models\Order;
+use App\Models\PaymentGateway;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -92,7 +93,7 @@ class TorobPay extends AbstractPaymentGateway
 
     public function eligible($amount)
     {
-        if (!config('payment.torobpay.enabled')) return null;
+        if (!PaymentGateway::isActive('torobpay')) return null;
         try {
             $response = $this->call('offer/v1/eligible', ['amount' => $this->getAmount($amount)], 'get');
             return ($response['eligible'] ?? false) === true ? $response : null;

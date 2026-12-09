@@ -1,7 +1,7 @@
 <?php
 return [
-    'gates' => ['bitpay','aqayepardakht'],
     'torobpay' => [
+        // only the starting status of the torobpay row in payment_gateways; that row switches it afterwards
         'enabled' => env('TOROBPAY_ENABLED', false),
         'product_cache_seconds' => env('TOROBPAY_PRODUCT_CACHE_SECONDS', 3600),
         'client_id' => env('TOROBPAY_CLIENT_ID'),

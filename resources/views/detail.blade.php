@@ -186,7 +186,7 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
                 <div class="mp-buy__price">
                     {!! \App\Libraries\Helper::priceDetail($product) !!}
                 </div>
-                @if($online_pay && $product->quantity > 0 && config('payment.torobpay.enabled'))
+                @if($online_pay && $product->quantity > 0 && \App\Models\PaymentGateway::isActive('torobpay'))
                     <div class="mp-product-installments" id="torobpayProductOffer" hidden
                          data-url="{{ route('product.torobpay-offer', ['id' => $product->id]) }}"
                          data-variable="{{ $product->isVariable() ? '1' : '0' }}" aria-live="polite">

@@ -3,6 +3,7 @@ namespace Tests\Feature;
 
 use App\ThirdParty\Payment\TorobPayProductOffer;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ class TorobPayProductOfferTest extends TestCase
         Cache::flush();
         config(['payment.torobpay' => ['enabled' => true, 'settlement_ratio' => 0.824,
             'client_id' => 'test', 'client_secret' => 'test', 'username' => 'test', 'password' => 'test']]);
+        $this->createPaymentGateways(['torobpay']);
         Http::fake([
             '*/oauth/token' => Http::response(['access_token' => 'test']),
             '*/eligible*' => function () { return Http::response(['successful' => true, 'response' => ['eligible' => $this->eligible]]); },
@@ -60,7 +62,7 @@ class TorobPayProductOfferTest extends TestCase
     {
         $service = new TorobPayProductOffer();
         $this->assertNull($service->estimate(1, null, 0));
-        config(['payment.torobpay.enabled' => false]);
+        DB::table('payment_gateways')->where('name', 'torobpay')->update(['status' => 0]);
         $this->assertNull($service->estimate(1, null, 100000));
         Http::assertNothingSent();
     }

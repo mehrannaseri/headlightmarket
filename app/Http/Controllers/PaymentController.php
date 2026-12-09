@@ -7,6 +7,7 @@ use App\Libraries\Shipping;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\Order;
+use App\Models\PaymentGateway;
 use App\Models\ProductVariant;
 use App\Models\Product;
 use App\Models\Province;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Exception;
 
 class PaymentController extends Controller
@@ -53,8 +55,11 @@ class PaymentController extends Controller
         //$user->load('addresses');
         $shipping = Shipping::cost($cart);
 
-        $torobpay = (new \App\ThirdParty\Payment\TorobPay())->eligible($cart->amount + $shipping);
-        return view('payment', compact('cart', 'provinces', 'user', 'shipping', 'torobpay'));
+        $gateways = PaymentGateway::active()->get();
+        $torobpay = $gateways->contains('name', 'torobpay') ? (new \App\ThirdParty\Payment\TorobPay())->eligible($cart->amount + $shipping) : null;
+        // TorobPay is only offered when it approves this amount
+        $gateways = $gateways->reject(function($gateway) use ($torobpay){ return $gateway->name == 'torobpay' && ! $torobpay; })->values();
+        return view('payment', compact('cart', 'provinces', 'user', 'shipping', 'torobpay', 'gateways'));
     }
 
 
@@ -74,7 +79,7 @@ class PaymentController extends Controller
             'zip_code' => 'required|numeric|digits:10',
             'city' => 'required|exists:cities,id',
             'description' => 'nullable',
-            'gateway' => 'required|in:zarinpal,aqayepardakht,bitpay,torobpay'
+            'gateway' => ['required', Rule::in(PaymentGateway::activeNames())]
         ],[
             'name.required' => 'نام و نام خانوادگی را وارد کنید',
             'mobile.required' => 'شماره همراه خود را وارد کنید',

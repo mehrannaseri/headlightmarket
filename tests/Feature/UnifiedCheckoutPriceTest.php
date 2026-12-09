@@ -48,6 +48,7 @@ class UnifiedCheckoutPriceTest extends TestCase
                 if (in_array($name, ['products', 'product_variants'])) $table->softDeletes();
             });
         }
+        $this->createPaymentGateways(['torobpay', 'bitpay', 'aqayepardakht']);
         $_COOKIE[config('setting.cookie_name')] = 'unified-checkout';
         DB::table('cities')->insert(['id'=>1,'title'=>'تهران']);
         DB::table('products')->insert(['id'=>1,'name'=>'محصول تست','quantity'=>10]);
@@ -88,6 +89,17 @@ class UnifiedCheckoutPriceTest extends TestCase
         $this->assertSame(OrderStatus::PENDING, $order->status);
         $this->assertSame(6302185, (int)$order->transaction->amount);
         $this->assertSame(6102185, (int)$order->cart->items->first()->amount);
+    }
+
+    public function test_gateway_switched_off_in_the_database_is_refused()
+    {
+        DB::table('payment_gateways')->where('name', 'bitpay')->update(['status' => 0]);
+        $this->mock(Payer::class)->shouldNotReceive('generate');
+        foreach (['bitpay', 'zarinpal', 'unknown'] as $name) {
+            $this->post('/payment', ['name'=>'مشتری تست','mobile'=>'09120000000','detail'=>'آدرس تست',
+                'zip_code'=>'1234567890','city'=>1,'gateway'=>$name])->assertSessionHasErrors('gateway');
+        }
+        $this->assertSame(0, Order::count());
     }
 
     public static function gateways(): array

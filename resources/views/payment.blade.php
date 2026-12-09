@@ -125,46 +125,36 @@
                     <span class="mp-pay-gateway-title"><span class="mp-pay-card__num">۴</span>انتخاب درگاه پرداخت</span>
                 </div>
                
-                <div class="mp-gateways radio-list">
-                    <label class="mp-gateway payment-item">
-                        <input type="radio" class="radio-input" checked name="gateway" value="aqayepardakht"/>
-                        <span class="mp-gateway__check"><i class="fas fa-check"></i></span>
-                        <span class="mp-gateway__text">
-                            <strong>پرداخت امن آقای پرداخت</strong>
-                            <small>پرداخت با کلیه کارت‌های عضو شتاب</small>
-                        </span>
-                        <a onclick="window.open('https://panel.aqayepardakht.ir/trustGateway/103070',null,'width=400, height=600, scrollbars=no, resizable=no')" href="javascript:void(0)" referrerpolicy="strict-origin-when-cross-origin" title="پرداخت امن آقای پرداخت">
-                <img style="border-radius: 0px;margin-right: 10px;" src="https://cdn.aqayepardakht.ir/trustlogo/1.svg" alt="پرداخت امن آقای پرداخت"></a>
-                    </label>
-                </div>
-                <div class="mp-gateways radio-list">
-                    <label class="mp-gateway payment-item">
-                        <input type="radio" class="radio-input" name="gateway" value="bitpay"/>
-                        <span class="mp-gateway__check"><i class="fas fa-check"></i></span>
-                        <span class="mp-gateway__text">
-                            <strong>پرداخت امن بیت پی</strong>
-                            <small>پرداخت با کلیه کارت‌های عضو شتاب</small>
-                        </span>
-                        <a class="mp-gateway__logo" onclick="window.open('https://bitpay.ir/certificate-366623-moboplus-shop.ir',null,'width=400, height=600, scrollbars=no, resizable=no')" href="javascript:void(0)">
-                            <img src="{{asset('img/site/bitpay-trusted-logo.svg')}}" alt="بیت پی"></a>
-                    </label>
-                </div>
-
-                @if(!empty($torobpay))
-                <div class="mp-gateways radio-list">
-                    <label class="mp-gateway payment-item">
-                        <input type="radio" class="radio-input" name="gateway" value="torobpay"/>
-                        <span class="mp-gateway__check"><i class="fas fa-check"></i></span>
-                        <span class="mp-gateway__text">
-                            <strong>{{ $torobpay['title_message'] ?? 'پرداخت اقساطی با ترب‌پی' }}</strong>
-                            <small>{{ $torobpay['description'] ?? '' }}</small>
-                        </span>
-                        <span class="mp-gateway__logo">
-                            <img src="{{ asset('img/site/torobpay-logo.png') }}" width="44" height="44" alt="ترب‌پی">
-                        </span>
-                    </label>
-                </div>
-                @endif
+                {{-- active rows of payment_gateways; TorobPay only when it approved this amount --}}
+                @php
+                    $selectedGateway = old('gateway');
+                    if(! $gateways->contains('name', $selectedGateway))
+                        $selectedGateway = optional($gateways->first())->name;
+                @endphp
+                @forelse($gateways as $gateway)
+                    @php $isTorobpay = $gateway->name == 'torobpay'; @endphp
+                    <div class="mp-gateways radio-list">
+                        <label class="mp-gateway payment-item">
+                            <input type="radio" class="radio-input" name="gateway" value="{{ $gateway->name }}" {{ $selectedGateway == $gateway->name ? 'checked' : '' }}/>
+                            <span class="mp-gateway__check"><i class="fas fa-check"></i></span>
+                            <span class="mp-gateway__text">
+                                <strong>{{ $isTorobpay ? ($torobpay['title_message'] ?? $gateway->title) : $gateway->title }}</strong>
+                                <small>{{ $isTorobpay ? ($torobpay['description'] ?? $gateway->description) : $gateway->description }}</small>
+                            </span>
+                            @if($gateway->logo_url)
+                                @if($gateway->trust_link)
+                                    <a class="mp-gateway__logo" href="{{ $gateway->trust_link }}" target="_blank" rel="noopener" title="{{ $gateway->title }}"
+                                       onclick="window.open(this.href, null, 'width=400, height=600, scrollbars=no, resizable=no'); return false;">
+                                        <img src="{{ $gateway->logo_url }}" alt="{{ $gateway->title }}"></a>
+                                @else
+                                    <span class="mp-gateway__logo"><img src="{{ $gateway->logo_url }}" width="44" height="44" alt="{{ $gateway->title }}"></span>
+                                @endif
+                            @endif
+                        </label>
+                    </div>
+                @empty
+                    <p class="mp-summary__note"><i class="fas fa-exclamation-circle"></i>در حال حاضر درگاه پرداخت فعالی وجود ندارد؛ لطفاً بعداً تلاش کنید یا با پشتیبانی تماس بگیرید.</p>
+                @endforelse
                 <ul class="mp-summary__list">
                     @if(optional($cart)->discount > 0)
                         <li>
@@ -185,7 +175,7 @@
                     <span>قابل پرداخت</span>
                     <span class="js-checkout-total">{{number_format(optional($cart)->amount + $shipping)}} تومان</span>
                 </div>
-                <button {{optional($cart)->amount == 0 ? 'disabled' : ''}} type="submit" class="mp-btn mp-btn--block mp-summary__cta"><i class="fas fa-lock"></i>پرداخت و ثبت سفارش</button>
+                <button {{optional($cart)->amount == 0 || $gateways->isEmpty() ? 'disabled' : ''}} type="submit" class="mp-btn mp-btn--block mp-summary__cta"><i class="fas fa-lock"></i>پرداخت و ثبت سفارش</button>
                 <a href="{{asset('/cart')}}" class="mp-pay__back"><i class="fas fa-arrow-right"></i>بازگشت به سبد خرید</a>
                 <p class="mp-summary__note"><i class="fas fa-shield-alt"></i>پرداخت شما از طریق درگاه امن بانکی انجام می‌شود و اطلاعات کارت نزد {{config('setting.brand.name')}} ذخیره نمی‌شود.</p>
             </div>

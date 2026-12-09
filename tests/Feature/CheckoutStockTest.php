@@ -22,6 +22,7 @@ class CheckoutStockTest extends TestCase
         $this->withoutMiddleware(RedirectMiddleware::class);
         $this->mock(Payer::class)->shouldNotReceive('generate');
         $_COOKIE[config('setting.cookie_name')] = 'checkout-stock-test';
+        $this->createPaymentGateways(['aqayepardakht', 'bitpay']);
 
         Schema::create('carts', function (Blueprint $table) {
             $table->id();

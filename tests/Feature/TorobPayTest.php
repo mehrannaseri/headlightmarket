@@ -3,6 +3,7 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 use App\ThirdParty\Payment\TorobPay;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class TorobPayTest extends TestCase
@@ -11,6 +12,7 @@ class TorobPayTest extends TestCase
     {
         parent::setUp();
         config(['payment.torobpay' => ['enabled' => true, 'client_id' => 'test', 'client_secret' => 'test', 'username' => 'test', 'password' => 'test']]);
+        $this->createPaymentGateways(['torobpay']);
     }
 
     public function test_verifies_and_settles_payment()
@@ -126,7 +128,7 @@ class TorobPayTest extends TestCase
     public function test_disabled_gateway_makes_no_requests()
     {
         Http::fake();
-        config(['payment.torobpay.enabled' => false]);
+        DB::table('payment_gateways')->where('name', 'torobpay')->update(['status' => 0]);
         $this->assertNull((new TorobPay)->eligible(100000));
         Http::assertNothingSent();
     }

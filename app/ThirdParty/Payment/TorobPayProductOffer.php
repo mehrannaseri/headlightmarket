@@ -2,13 +2,14 @@
 
 namespace App\ThirdParty\Payment;
 
+use App\Models\PaymentGateway;
 use Illuminate\Support\Facades\Cache;
 
 class TorobPayProductOffer
 {
     public function estimate($productId, $variantId, int $price): ?array
     {
-        if (!config('payment.torobpay.enabled') || $price <= 0) return null;
+        if (!PaymentGateway::isActive('torobpay') || $price <= 0) return null;
         $fee = 0;
         $total = $price + $fee;
         $key = 'torobpay:product-offer:v3:'.hash('sha256', json_encode([
