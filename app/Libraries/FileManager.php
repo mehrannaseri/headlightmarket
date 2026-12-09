@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Intervention\Image\Facades\Image;
 use Spatie\LaravelImageOptimizer\Facades\ImageOptimizer;
 
@@ -166,6 +167,21 @@ class FileManager
         $files->move(public_path('img/site'), $fileName);
 
         return 'site/' . $fileName;
+    }
+
+    /** Stores an uploaded image in public/img/site under a fresh "<prefix>-xxxx" name; returns the path for Helper::image(). */
+    public static function uploadAs(UploadedFile $file, $prefix)
+    {
+        $name = $prefix.'-'.Str::random(12).'.'.strtolower($file->getClientOriginalExtension());
+        $file->move(public_path('img/site'), $name);
+        return 'site/'.$name;
+    }
+
+    /** Deletes a file stored by uploadAs() with the same prefix; any other path (shared images, links) is left alone. */
+    public static function removeUpload($path, $prefix)
+    {
+        if($path && Str::startsWith($path, 'site/'.$prefix.'-') && file_exists(public_path('img/'.$path)))
+            unlink(public_path('img/'.$path));
     }
 
     public static function remove($file)

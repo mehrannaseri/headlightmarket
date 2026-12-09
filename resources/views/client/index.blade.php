@@ -5,7 +5,7 @@
   <meta charset="utf-8">
     <meta name="robots" content="noindex, follow">
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl3')}}">
+    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl4')}}">
     <link rel="stylesheet" href="{{asset('css/profile-2026.css?v=hl1')}}">
 </head>
 <body class="mp-checkout-page mp-profile-page">

@@ -248,6 +248,18 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::get('/social', 'SupportController@SocialNetworks');
         Route::post('/social/save', [SupportController::class, 'AddSocialNetwork']);
         Route::get('/social/remove/{id}', 'SupportController@RemoveSocialNetwork');
+
+        Route::get('/floating', 'SupportController@floating');
+        Route::post('/floating', 'SupportController@storeFloating');
+        Route::post('/floating/{id}', 'SupportController@updateFloating');
+        Route::post('/floating/{id}/remove', 'SupportController@destroyFloating');
+    });
+
+    Route::group(['prefix' => 'trust-badges', 'middleware' => 'auth:admin'], function(){
+        Route::get('/', 'TrustBadgeController@index');
+        Route::post('/', 'TrustBadgeController@store');
+        Route::post('/{id}', 'TrustBadgeController@update');
+        Route::post('/{id}/remove', 'TrustBadgeController@destroy');
     });
 
     Route::group(['prefix' => 'blog', 'middleware' => 'auth:admin'], function(){

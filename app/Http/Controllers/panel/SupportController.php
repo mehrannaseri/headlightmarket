@@ -5,11 +5,13 @@ namespace App\Http\Controllers\panel;
 use App\Http\Controllers\Controller;
 use App\Libraries\FileManager;
 use App\Models\Contact;
+use App\Models\FloatingContact;
 use App\Models\Social;
 use App\Models\Support;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SupportController extends Controller
@@ -140,5 +142,67 @@ class SupportController extends Controller
             return back()->with('danger', 'خطایی رخ داد');
         $social->delete();
         return back()->with('success', 'حذف شد');
+    }
+
+    public function floating()
+    {
+        $contacts = FloatingContact::orderBy('position')->orderBy('id')->get();
+        return view('panel.support.floating', compact('contacts'));
+    }
+
+    public function storeFloating(Request $request)
+    {
+        FloatingContact::create($this->floatingData($request));
+        FloatingContact::forgetCache();
+        return back()->with('success', 'دکمه اضافه شد');
+    }
+
+    public function updateFloating($id, Request $request)
+    {
+        $contact = FloatingContact::findOrFail($id);
+        $contact->update($this->floatingData($request, $contact));
+        FloatingContact::forgetCache();
+        return back()->with('success', 'دکمه ویرایش شد');
+    }
+
+    public function destroyFloating($id)
+    {
+        $contact = FloatingContact::findOrFail($id);
+        FileManager::removeUpload($contact->icon, 'contact');
+        $contact->delete();
+        FloatingContact::forgetCache();
+        return back()->with('success', 'دکمه حذف شد');
+    }
+
+    private function floatingData(Request $request, FloatingContact $contact = null)
+    {
+        $data = $this->validate($request, [
+            'type' => ['required', Rule::in(array_keys(FloatingContact::TYPES))],
+            'title' => 'nullable|max:60',
+            'value' => 'required|max:255',
+            'position' => 'nullable|integer|min:0|max:65535',
+            'icon' => 'nullable|file|mimes:jpeg,png,jpg,svg,webp|max:512',
+        ], [
+            'value.required' => 'شماره، آیدی یا لینک را وارد کنید',
+            'icon.mimes' => 'آیکن باید تصویر (png، jpg، svg یا webp) باشد',
+            'icon.max' => 'حجم آیکن حداکثر ۵۱۲ کیلوبایت است',
+        ]);
+
+        $icon = $contact ? $contact->icon : null;
+        if($request->hasFile('icon') || $request->boolean('remove_icon')){
+            FileManager::removeUpload($icon, 'contact');
+            $icon = null;
+        }
+        if($request->hasFile('icon'))
+            $icon = FileManager::uploadAs($request->file('icon'), 'contact');
+
+        return [
+            'type' => $data['type'],
+            'title' => isset($data['title']) ? trim($data['title']) : null,
+            'value' => trim($data['value']),
+            'icon' => $icon,
+            'position' => (int) ($data['position'] ?? 0),
+            'status' => $request->boolean('status'),
+        ];
     }
 }

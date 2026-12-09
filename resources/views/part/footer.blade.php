@@ -45,28 +45,7 @@
             </div>
         </div>
 
-        <div class="mp-footer__col mp-footer__trust">
-            <p class="mp-footer__title">نمادهای اعتماد</p>
-            <div class="mp-trust">
-                <a class="mp-trust__item" referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=7716723&Code=HWce1IfnlZmZLTgRNaC6hgVU2csZ33Ef'>
-                    <img referrerpolicy='origin'
-                         src="{{asset('img/site/ENAMAD.png')}}" width="70" height="80" loading="lazy" alt='نماد اعتماد الکترونیکی'
-                         style='cursor:pointer' Code='HWce1IfnlZmZLTgRNaC6hgVU2csZ33Ef'></a>
-                <!-- <span class="mp-trust__item">
-                    <img referrerpolicy='origin' id = 'rgvjfukzsizpsizprgvjesgt' style = 'cursor:pointer'
-                         onclick = 'window.open("https://logo.samandehi.ir/Verify.aspx?id=369930&p=xlaogvkapfvlpfvlxlaoobpd", "Popup","toolbar=no, scrollbars=no, location=no, statusbar=no, menubar=no, resizable=0, width=450, height=630, top=30")'
-                         width="70" height="80" loading="lazy" alt = 'نماد ساماندهی' src = 'https://logo.samandehi.ir/logo.aspx?id=369930&p=qftiwlbqbsiybsiyqftilyma' />
-                </span>
-                <span class="mp-trust__item">
-                    <script src="https://www.zarinpal.com/webservice/TrustCode" type="text/javascript"></script>
-                </span>
-                <a class="mp-trust__item" onclick="window.open('https://panel.aqayepardakht.ir/trustGateway/34705',null,'width=400, height=600, scrollbars=no, resizable=no')" href="javascript:void(0)">
-                    <img src="{{asset('img/site/aqayepardakht-trustlogo.svg')}}" width="70" height="80" loading="lazy" alt="آقای پرداخت"></a>
-                -->
-<a class="mp-trust__item" onclick="window.open('https://bitpay.ir/certificate-366623-moboplus-shop.ir',null,'width=400, height=600, scrollbars=no, resizable=no')" href="javascript:void(0)">
-                    <img src="{{asset('img/site/bitpay-trusted-logo.svg')}}" width="70" height="80" loading="lazy" alt="بیت پی"></a>
-            </div>
-        </div>
+        @include('part.trust-badges')
     </div>
 
     <div class="mp-footer__bottom">
@@ -101,9 +80,7 @@ $cart = \App\Models\Cart::getActive();
         </form>
     </div>
 </div>
-<a aria-label="پشتیبانی از طریق واتساپ" href="https://api.whatsapp.com/send?phone={{config('setting.whatsapp')}}" class="my_whatsapp" target="_blank" rel="noopener">
-    <img src="{{asset('img/site/whatsapp-logo.svg')}}" width="52" height="52" alt="پشتیبانی واتساپ {{config('setting.brand.name')}}">
-</a>
+@include('part.floating-contacts')
 <script rel="preload" as="script" src="{{asset('js/jquery.min.js')}}"></script>
 <script async src="{{asset('js/so_megamenu.js')}}"></script>
 <script src="{{asset('js/jquery-match-height.js')}}"></script>

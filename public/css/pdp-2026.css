@@ -914,7 +914,7 @@ a.mp-pill:hover { background: var(--mp-primary-50); color: var(--mp-primary) !im
     .mp-buybar.is-visible { transform: none; opacity: 1; }
     .mp-buybar__price .price { font-size: 15px; font-weight: 600; white-space: nowrap; }
     .mp-buybar__btn.mp-btn { height: 46px; padding: 0 18px; font-size: 13.5px; border-radius: 999px; background: var(--mp-grad-accent); color: var(--mp-on-accent) !important; }
-    .mp-pdp-page .my_whatsapp { bottom: 160px; }
+    .mp-pdp-page .hl-fab { bottom: 160px; }
 }
 
 /* Pasted content often carries an inline `font-family: IRANSans … !important` that no stylesheet

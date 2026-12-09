@@ -139,6 +139,8 @@
                         <li><a href="{{asset('panel/support/add')}}"><i class="fa fa-circle-o"></i>فزودن پشتیبان</a></li>
                         <li><a href="{{asset('panel/support/contact')}}"><i class="fa fa-phone"></i>مدیریت آدرس</a></li>
                         <li><a href="{{asset('panel/support/social')}}"><i class="fa fa-phone"></i>شبکه های اجتماعی</a></li>
+                        <li><a href="{{asset('panel/support/floating')}}"><i class="fa fa-comments"></i>دکمه های تماس شناور</a></li>
+                        <li><a href="{{asset('panel/trust-badges')}}"><i class="fa fa-shield"></i>نمادهای اعتماد و مجوزها</a></li>
                     </ul>
                 </li>
                 <li>
