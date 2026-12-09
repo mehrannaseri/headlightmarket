@@ -1,0 +1,130 @@
+/* =====================================================================
+   Shop page (/shop): extras over listing-2026.css
+   ===================================================================== */
+
+/* the filter form only groups the fields: the sidebar inside stays the grid column (and sticky) */
+.mp-shop__form { display: contents; }
+
+.mp-shop .mp-search-hero__form input { padding-left: 18px; }
+
+/* ---------- Filter sidebar ---------- */
+.mp-filter__head .mp-shop__reset {
+    margin-right: auto;
+    margin-left: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--mp-hot);
+    text-decoration: none;
+}
+.mp-filter__head .mp-shop__reset:hover { background: rgba(var(--mp-hot-rgb), .08); }
+
+.mp-shop__sub { padding-right: calc(10px + var(--depth, 1) * 18px); font-size: 13px; }
+
+.mp-shop__fields { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
+.mp-shop__select,
+.mp-shop__price input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--mp-border);
+    border-radius: 12px;
+    background: var(--mp-surface);
+    color: var(--mp-text);
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .15s, box-shadow .15s;
+}
+.mp-shop__select:focus,
+.mp-shop__price input:focus { outline: 0; border-color: var(--mp-primary); box-shadow: 0 0 0 4px var(--mp-primary-50); }
+.mp-shop__select:disabled { background: var(--mp-surface-2); color: var(--mp-text-3); cursor: not-allowed; }
+
+.mp-shop__price { flex-direction: row; align-items: center; }
+.mp-shop__price input { min-width: 0; direction: ltr; text-align: center; }
+.mp-shop__price input::placeholder { direction: rtl; color: var(--mp-text-3); }
+.mp-shop__go {
+    flex: 0 0 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--mp-primary-50);
+    color: var(--mp-primary);
+    cursor: pointer;
+}
+.mp-shop__go:hover { background: var(--mp-primary); color: #fff; }
+
+.mp-shop__swatch {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+}
+
+/* ---------- Toolbar: sort + filters button ---------- */
+.mp-shop__tools { display: flex; align-items: center; gap: 8px; }
+.mp-shop__sort {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    font-weight: normal;
+}
+.mp-shop__sort i {
+    position: absolute;
+    right: 12px;
+    color: var(--mp-text-3);
+    font-size: 13px;
+    pointer-events: none;
+}
+.mp-shop__sort select {
+    height: 40px;
+    padding: 0 34px 0 14px;
+    border: 1px solid var(--mp-border);
+    border-radius: 12px;
+    background: var(--mp-surface-2);
+    color: var(--mp-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.mp-shop__sort select:focus { outline: 0; border-color: var(--mp-primary); }
+.mp-shop__badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--mp-accent);
+    color: var(--mp-on-accent);
+    font-size: 11px;
+    line-height: 20px;
+}
+
+/* ---------- Chosen filters ---------- */
+.mp-shop__active { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
+.mp-shop__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--mp-primary-100);
+    border-radius: 999px;
+    background: var(--mp-primary-50);
+    color: var(--mp-primary) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background .15s, color .15s;
+}
+.mp-shop__chip i { font-size: 11px; opacity: .7; }
+.mp-shop__chip:hover { background: var(--mp-primary); color: #fff !important; }
+
+@media (max-width: 767px) {
+    .mp-plp__toolbar { flex-wrap: wrap; }
+    .mp-shop__tools { flex: 1 1 auto; justify-content: flex-end; }
+    .mp-shop__sort select { height: 38px; max-width: 150px; }
+    .mp-shop__active { flex-wrap: nowrap; overflow-x: auto; margin: -2px 0 12px; scrollbar-width: none; }
+    .mp-shop__active::-webkit-scrollbar { display: none; }
+    .mp-shop__chip { flex: 0 0 auto; }
+}
