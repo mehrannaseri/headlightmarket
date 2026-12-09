@@ -91,8 +91,12 @@ class BlogController extends Controller
 
     public function publication(Request $request)
     {
-        $date = explode(' ', $request->publication_at);
-        $publication_at = $date[1].' '.$date[0];
+        // jalali "1405/09/15 10:30" from the date picker, stored as "1405-09-15 10:30:00"
+        $date = strtr((string) $request->publication_at, ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']);
+        if(! preg_match('~^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?~', trim($date), $m)
+            || ! \Morilog\Jalali\CalendarUtils::checkDate((int) $m[1], (int) $m[2], (int) $m[3]))
+            return back()->with('danger', 'تاریخ انتشار معتبر نیست');
+        $publication_at = sprintf('%04d-%02d-%02d %02d:%02d:00', $m[1], $m[2], $m[3], min((int) ($m[4] ?? 0), 23), min((int) ($m[5] ?? 0), 59));
         $blog = Blog::withTrashed()->findOrFail($request->blog);
         $blog->publication_at = $publication_at;
         $blog->save();

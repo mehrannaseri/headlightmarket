@@ -1,43 +1,51 @@
-{{-- Buyer's guide: halogen vs. xenon vs. LED (indicative values) --}}
+{{-- Buyer's guide on a carbon band: halogen vs. xenon vs. LED, each with a beam in its colour temperature (indicative values) --}}
 @php
     $hlTech = [
         [
-            'key' => 'halogen', 'name' => 'هالوژن', 'en' => 'HALOGEN', 'kelvin' => '۳۲۰۰K', 'kelvin_pos' => 12,
+            'key' => 'halogen', 'name' => 'هالوژن', 'en' => 'HALOGEN', 'kelvin' => '۳۲۰۰K', 'kelvin_pos' => 14,
             'text' => 'نور زرد و گرم، قیمت مناسب و نصب ساده؛ گزینه‌ی استاندارد بیشتر خودروها.',
             'bars' => ['شدت نور' => 2, 'طول عمر' => 1, 'مصرف بهینه' => 1],
+            'q' => 'لامپ هالوژن',
         ],
         [
-            'key' => 'xenon', 'name' => 'زنون', 'en' => 'XENON / HID', 'kelvin' => '۴۳۰۰ تا ۶۰۰۰K', 'kelvin_pos' => 58,
+            'key' => 'xenon', 'name' => 'زنون', 'en' => 'XENON / HID', 'kelvin' => '۴۳۰۰ تا ۶۰۰۰K', 'kelvin_pos' => 56,
             'text' => 'نور بسیار قوی با پرتاب بلند؛ مناسب جاده‌های بین‌شهری و رانندگی در شب.',
             'bars' => ['شدت نور' => 5, 'طول عمر' => 3, 'مصرف بهینه' => 3],
+            'q' => 'زنون',
         ],
         [
-            'key' => 'led', 'name' => 'ال‌ای‌دی', 'en' => 'LED', 'kelvin' => '۵۵۰۰ تا ۶۵۰۰K', 'kelvin_pos' => 82,
+            'key' => 'led', 'name' => 'ال‌ای‌دی', 'en' => 'LED', 'kelvin' => '۵۵۰۰ تا ۶۵۰۰K', 'kelvin_pos' => 80,
             'text' => 'نور سفید و یکنواخت، روشن شدن آنی، مصرف کم و طول عمر بسیار بالا.',
             'bars' => ['شدت نور' => 4, 'طول عمر' => 5, 'مصرف بهینه' => 5],
+            'q' => 'لامپ LED',
         ],
     ];
 @endphp
-<section class="mp-section hl-guide" data-reveal>
-    <header class="mp-section__head">
-        <h2 class="mp-section__title">کدام نور برای خودروی شما بهتر است؟</h2>
-        <span class="hl-guide__note">مقادیر تقریبی است</span>
+<section class="hl-band hl-guide" data-reveal>
+    <header class="hl-band__head">
+        <div>
+            <span class="hl-kicker">راهنمای خرید</span>
+            <h2 class="hl-band__title">کدام نور برای خودروی شما بهتر است؟</h2>
+        </div>
+        <div class="hl-spectrum" aria-hidden="true">
+            <div class="hl-spectrum__bar">
+                @foreach($hlTech as $tech)
+                    <i style="right: {{$tech['kelvin_pos']}}%"><span>{{$tech['name']}}</span></i>
+                @endforeach
+            </div>
+            <div class="hl-spectrum__legend"><span>نور گرم</span><span>دمای رنگ (کلوین) — مقادیر تقریبی</span><span>نور سرد</span></div>
+        </div>
     </header>
     <div class="hl-guide__grid">
         @foreach($hlTech as $tech)
             <article class="hl-tech hl-tech--{{$tech['key']}}">
+                <div class="hl-tech__beam" aria-hidden="true"><i></i></div>
                 <div class="hl-tech__top">
-                    <span class="hl-tech__bulb" aria-hidden="true"><i class="fas fa-lightbulb"></i></span>
-                    <div>
-                        <h3 class="hl-tech__name">{{$tech['name']}}</h3>
-                        <span class="hl-tech__en">{{$tech['en']}}</span>
-                    </div>
+                    <h3 class="hl-tech__name">{{$tech['name']}}</h3>
+                    <span class="hl-tech__en">{{$tech['en']}}</span>
+                    <span class="hl-tech__kelvin">{{$tech['kelvin']}}</span>
                 </div>
                 <p class="hl-tech__text">{{$tech['text']}}</p>
-                <div class="hl-kelvin" aria-label="دمای رنگ {{$tech['kelvin']}}">
-                    <div class="hl-kelvin__bar"><i style="right: {{$tech['kelvin_pos']}}%"></i></div>
-                    <div class="hl-kelvin__legend"><span>گرم</span><strong>{{$tech['kelvin']}}</strong><span>سرد</span></div>
-                </div>
                 <ul class="hl-tech__bars">
                     @foreach($tech['bars'] as $label => $value)
                         <li>
@@ -48,7 +56,7 @@
                         </li>
                     @endforeach
                 </ul>
-                <a class="hl-tech__link" href="{{route('search', ['q' => $tech['key'] == 'halogen' ? 'لامپ هالوژن' : ($tech['key'] == 'xenon' ? 'زنون' : 'لامپ LED')])}}">
+                <a class="hl-tech__link" href="{{route('search', ['q' => $tech['q']])}}">
                     مشاهده محصولات <i class="fas fa-arrow-left"></i>
                 </a>
             </article>

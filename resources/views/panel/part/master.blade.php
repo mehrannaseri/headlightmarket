@@ -12,7 +12,7 @@
   <!-- Bootstrap rtl -->
   <link rel="stylesheet" href="{{asset('dist/css/rtl.css')}}">
   <!-- persian Date Picker -->
-  <link rel="stylesheet" href="{{asset('dist/css/persian-datepicker-0.4.5.min')}}">
+  <link rel="stylesheet" href="{{asset('css/panel-jdate.css')}}?v=2">
   <!-- Font Awesome -->
   <link rel="stylesheet" href="{{asset('bower_components/font-awesome/css/font-awesome.min.css')}}">
   <!-- Ionicons -->
@@ -31,7 +31,7 @@
   <!-- bootstrap wysihtml5 - text editor -->
   <link rel="stylesheet" href="{{asset('bower_components/select2/css/select2.css')}}">
     <!-- Panel 2026 redesign (presentation layer) -->
-    <link rel="stylesheet" href="{{asset('dist/css/panel-2026.css')}}?v=1">
+    <link rel="stylesheet" href="{{asset('dist/css/panel-2026.css')}}?v=2">
     <style>
         .select2-selection__choice{
             color: #1c2d3f !important;
@@ -340,6 +340,7 @@
 <script src="{{asset('dist/js/pages/dashboard.js')}}"></script>
 <script src="{{asset('dist/js/demo.js')}}"></script>
 <script src="{{asset('js/notify.min.js')}}" defer></script>
+<script src="{{asset('js/panel-jdate.js')}}?v=1" defer></script>
 <script type="text/javascript">
     $.ajaxSetup({
         headers: {

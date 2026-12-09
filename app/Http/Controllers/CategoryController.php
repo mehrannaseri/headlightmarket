@@ -26,7 +26,7 @@ class CategoryController extends Controller
         $metatag = MetaTag::with(['model' => function($query){
             $query->with('faq_schema', 'metaTag', 'seo_text.file');
             $query->whereNull('deleted_at');
-        }])->byFlag($title)->first();
+        }])->where('model_type', Category::class)->byFlag($title)->first();
 
         $category = optional($metatag)->model;
 

@@ -14,8 +14,8 @@ class SpecificationController extends Controller
 {
     public function index($id)
     {
-        $titles = Title::all();
-        $product = Product::withTrashed()->with('specifications')->find($id);
+        $titles = Title::orderBy('title')->get();
+        $product = Product::withTrashed()->with('specifications.title')->find($id);
         if(! $product)
             return back();
         return view('panel.product.specification', compact('product', 'titles'));
@@ -24,17 +24,26 @@ class SpecificationController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'product' => 'required',
-            'key' => 'required',
-            'value' => 'required'
+            'product' => 'required|integer',
+            'title' => 'nullable|integer|exists:titles,id',
+            'key' => 'required|string|max:191',
+            'value' => 'required|string|max:191'
+        ], [], [
+            'title' => 'گروه',
+            'key' => 'عنوان مشخصه',
+            'value' => 'مقدار'
         ]);
         if($validator->fails())
             throw new ValidationException($validator);
         $product = Product::withTrashed()->find($request->product);
+        if(! $product)
+            return back()->with('danger', 'محصول پیدا نشد');
+        // without a chosen group the row goes under the default one
+        $titleId = $request->title ?: Title::firstOrCreate(['title' => Title::DEFAULT])->id;
         $product->specifications()->create([
-            'title_id' => $request->title,
-            'key' => $request->key,
-            'value' => $request->value
+            'title_id' => $titleId,
+            'key' => trim($request->key),
+            'value' => trim($request->value)
         ]);
         return back()->with('success', 'اضافه شد');
     }

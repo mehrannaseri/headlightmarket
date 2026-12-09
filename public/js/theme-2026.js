@@ -71,3 +71,22 @@
         });
     });
 })();
+
+// Discount countdowns on product cards (part/product-card.blade.php).
+(function () {
+    var els = document.querySelectorAll('.discount-countdown');
+    if (!els.length) return;
+    function pad(n) { return n < 10 ? '0' + n : n; }
+    function tick() {
+        els.forEach(function (el) {
+            var diff = parseInt(el.getAttribute('data-expire'), 10) * 1000 - Date.now();
+            if (diff <= 0) { el.style.display = 'none'; return; }
+            el.querySelector('.cd-days').textContent = pad(Math.floor(diff / 86400000));
+            el.querySelector('.cd-hours').textContent = pad(Math.floor((diff % 86400000) / 3600000));
+            el.querySelector('.cd-mins').textContent = pad(Math.floor((diff % 3600000) / 60000));
+            el.querySelector('.cd-secs').textContent = pad(Math.floor((diff % 60000) / 1000));
+        });
+    }
+    tick();
+    setInterval(tick, 1000);
+})();

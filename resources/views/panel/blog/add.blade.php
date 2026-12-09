@@ -16,8 +16,8 @@
                             <input type="text" name="title" value="{{old('title')}}" class="form-control" id="exampleInputEmail1" placeholder="">
                         </div>
                         <div class="form-group">
-                            <input type="hidden" name="images" id="images" value="{{old('images')}}">
-                            <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
+                            <label>عکس مقاله</label>
+                            @include('panel.part.media-picker', ['name' => 'images'])
                         </div>
                         @include('panel.part.meta_tags')
                         <div class="form-group">
@@ -36,7 +36,6 @@
     </div>
     </section>
 @stop
-@include('panel.part.filelist', ['type' => 'radio', 'size' => [1200, NULL]])
 <!-- ./wrapper -->
 @section('js')
 <script>

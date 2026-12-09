@@ -27,7 +27,6 @@
         </div>
     </div>
     </section>
-    @include('panel.part.filelist', ['id' => @$category->seo_text->file_id, 'type' => 'radio', 'size' => [1181]])
 @stop
 <!-- ./wrapper -->
 @section('js')

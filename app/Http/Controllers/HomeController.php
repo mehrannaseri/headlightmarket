@@ -15,9 +15,12 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $categories = Category::with('file.data')
+        $categories = Category::with('file.data', 'metaTag')
             ->where('selected', 1)
             ->orderByDesc('created_at')->get();
+        // nothing picked as "selected" yet: show the part-type categories of the vehicle finder
+        if($categories->isEmpty())
+            $categories = Category::with('file.data', 'metaTag')->where('in_finder', 1)->orderBy('coding')->get();
 
 //        $best_sales = Product::with('file.data', 'price', 'discount')->where('best_sale', 1)->limit(6)->get();
 //        $new_products = Product::with('file.data', 'price', 'discount')->where('new', 1)->orderByDesc('created_at')->limit(6)->get();
@@ -32,12 +35,22 @@ class HomeController extends Controller
             ->where('publication_at', '<=', \Morilog\Jalali\Jalalian::now()->format('Y-m-d H:i:s'))
             ->orWhere('publication_at', NULL)->orderByDesc('publication_at')->limit(3)->get();
 
+        // special offers: discounted ones first (ending soonest first), then the ones picked in the panel
+        $offers = Product::with('file.data', 'price', 'discount')->onOffer()->orderByDesc('id')->limit(16)->get()
+            ->sortBy(function($product){ return $product->discount ? '0 '.$product->discount->expire_at : '1'; })->values();
+
         // sections with nothing in them have no content type to render (and would break the view)
         $sections = HomeSection::with('contents.content')->orderBy('position')->get()
             ->filter(function($section){ return $section->contents->isNotEmpty(); })->values();
 
         return view('index',
-            compact('sliders', 'top_banners', 'categories', 'middle_banners', 'bottom_banners', 'blogs', 'sections'));
+            compact('sliders', 'top_banners', 'categories', 'middle_banners', 'bottom_banners', 'blogs', 'sections', 'offers'));
+    }
+
+    public function offers()
+    {
+        $products = Product::with('file.data', 'price', 'discount')->onOffer()->orderByDesc('id')->paginate(24);
+        return view('offers', compact('products'));
     }
 
     public function subscribe(Request $request)

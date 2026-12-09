@@ -10,6 +10,7 @@ use App\Models\CarBrand;
 use App\Models\Category;
 use App\Models\FileModel;
 use App\Models\Label;
+use App\Models\MetaTag;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Tag;
@@ -18,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Exception;
 
@@ -56,7 +58,9 @@ class ProductController extends Controller
         }
         if($request->input('fitment') === 'none')
             $query->doesntHave('carModels');
-        if($request->input('type') === 'variable')
+        if($request->input('type') === 'offer')
+            $query->where(function($query){ $query->where('special_offer', 1)->orWhereHas('discount'); });
+        elseif($request->input('type') === 'variable')
             $query->has('variant_attributes');
         elseif($request->input('type') === 'simple')
             $query->doesntHave('variant_attributes');
@@ -83,7 +87,9 @@ class ProductController extends Controller
         if(! $product)
             return back()->with('danger', 'خطایی رخ داد');
 
-        $images = explode(',', $request->images);
+        $images = array_filter(explode(',', (string) $request->images));
+        if(! $images)
+            return back()->with('warning', 'عکسی انتخاب نشده است');
 
         $product->addImages($images);
         return back()->with('success' , 'اضافه شد');
@@ -98,22 +104,25 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, [
+        // a product priced per combination gets its prices and stock on the attributes page
+        if($request->boolean('variable'))
+            $request->merge(['quantity' => 0, 'price' => null]);
+        $request->merge(['flag' => $this->typedFlag($request)]);
+
+        $this->validate($request, array_merge([
             'title' => 'required',
             'category' => 'required|array|min:1',
             'category.*' => 'required|numeric|exists:categories,id',
-            'quantity' => 'required|min:0',
+            'quantity' => 'required|integer|min:0',
             'detail' => 'nullable',
             'images' => 'required',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
-        ],[
-            'title.required' => 'عنوان محصول را وارد کنید',
-            'category.required' => 'انتخاب دسته بندی لازم است',
-            'detail.required' => 'جزئیات محصول را وارد کیند',
-            'images.required' => 'برای محصول عکس انتخاب کنید',
-            'quantity.required' => 'تعداد موجود در انبار را مشخص کنید',
-        ]);
+            'flag' => ['nullable', 'max:255', $this->uniqueFlag()],
+        ], $this->pricingRules($request->boolean('variable') ? 'nullable' : 'required')), $this->formMessages());
+
+        if(! $request->filled('flag'))
+            $request->merge(['flag' => $this->flagFromTitle($request->title)]);
 
         DB::beginTransaction();
         try{
@@ -124,19 +133,148 @@ class ProductController extends Controller
             $images = explode(',', $request->images);
 
             $product->addImages($images);
+            $this->savePricing($product, $request);
 
-            $product->delete();
+            // new products stay hidden until they are activated, unless asked otherwise
+            if(! $request->boolean('publish'))
+                $product->delete();
 
             DB::commit();
-            // next step: values, combinations (e.g. color and socket), price and stock
-            return redirect()->to('panel/products/attribute/'.$product->id)
-                ->with('success', 'محصول جدید اضافه شد (غیرفعال). حالا ویژگی ها، قیمت و موجودی را تعیین کنید و سپس از لیست محصولات فعالش کنید.');
+        }
+        catch (ValidationException $exception){
+            DB::rollBack();
+            throw $exception;
         }
         catch (\Exception $exception){
             DB::rollBack();
-            return back()->withErrors($exception->getMessage());
+            return back()->withInput()->withErrors($exception->getMessage());
         }
 
+        $state = $request->boolean('publish') ? '' : ' (غیرفعال؛ برای نمایش در سایت از لیست محصولات فعالش کنید)';
+        if($request->boolean('variable'))
+            return redirect()->to('panel/products/attribute/'.$product->id)
+                ->with('success', 'محصول ثبت شد'.$state.'. حالا ترکیب ها (مثلا رنگ و پایه) و قیمت و موجودی هر کدام را وارد کنید.');
+
+        return redirect()->to('panel/products/edit/'.$product->id)->with('success', 'محصول ثبت شد'.$state);
+    }
+
+    /** Validation of the price / discount / warranty part of the product form. */
+    private function pricingRules($price = 'nullable')
+    {
+        return [
+            'price' => $price.'|string|max:40',
+            'discount' => 'nullable|integer|between:1,99',
+            'discount_until' => 'nullable|required_with:discount|string|max:20',
+            'warranty' => 'nullable|string|max:2000',
+        ];
+    }
+
+    private function formMessages()
+    {
+        return [
+            'title.required' => 'عنوان محصول را وارد کنید',
+            'category.required' => 'انتخاب دسته بندی لازم است',
+            'images.required' => 'برای محصول عکس انتخاب کنید',
+            'quantity.required' => 'تعداد موجود در انبار را مشخص کنید',
+            'price.required' => 'قیمت محصول را وارد کنید (یا گزینه ی قیمت بر اساس ویژگی ها را بزنید)',
+            'discount.between' => 'درصد تخفیف باید بین ۱ تا ۹۹ باشد',
+            'discount_until.required_with' => 'تاریخ پایان تخفیف را وارد کنید',
+            'flag.unique' => 'این پیوند یکتا مال محصول دیگری است',
+            'flag.max' => 'پیوند یکتا خیلی طولانی است',
+        ];
+    }
+
+    /** The typed flag as it is stored: spaces become dashes (see MetaTagTrait). */
+    private function typedFlag(Request $request)
+    {
+        $flag = trim((string) $request->flag);
+        return $flag === '' ? null : str_replace(' ', '-', $flag);
+    }
+
+    /** The flag is the product's url, so two products can't share one. */
+    private function uniqueFlag(Product $product = null)
+    {
+        return Rule::unique('metatags', 'flag')->where('model_type', Product::class)
+            ->ignore(optional(optional($product)->metaTag)->id);
+    }
+
+    /**
+     * Flag for a product saved without one, made from its title: "چراغ جلو 206" → "چراغ-جلو-206".
+     * Numbered ("-2", "-3", …) when another product already has it.
+     */
+    private function flagFromTitle($title, Product $product = null)
+    {
+        $base = trim(preg_replace(['~[/\\\\?#%&"\'<>]+~u', '~[\s-]+~u'], ['', '-'], (string) $title), '-');
+        if($base === '')
+            return null;
+
+        $ignoreId = optional(optional($product)->metaTag)->id;
+        $taken = function($flag) use ($ignoreId){
+            return MetaTag::where('model_type', Product::class)->where('flag', $flag)
+                ->when($ignoreId, function($query) use ($ignoreId){
+                    $query->where('id', '!=', $ignoreId);
+                })->exists();
+        };
+
+        $flag = $base;
+        for($i = 2; $taken($flag); $i++)
+            $flag = $base.'-'.$i;
+        return $flag;
+    }
+
+    /**
+     * Price (single-price products), discount and warranty from the product form.
+     * A changed price starts a new price row; an emptied discount ends the running one.
+     */
+    private function savePricing(Product $product, Request $request)
+    {
+        if(! $product->isVariable() && $request->filled('price')){
+            $price = $this->plainNumber($request->price);
+            $current = $product->prices()->whereNull('variant_id')->first();
+            $currentValue = $current ? ($current->value ?? $current->detail) : null;
+            if((string) $currentValue !== (string) $price)
+                $product->addPrice($price);
+        }
+
+        $discount = $product->discount;
+        if($request->filled('discount')){
+            $until = $this->jalaliEndOfDay($request->discount_until);
+            if(! $until)
+                throw ValidationException::withMessages(['discount_until' => 'تاریخ پایان تخفیف معتبر نیست؛ مثلا '.\Morilog\Jalali\Jalalian::now()->addDays(7)->format('Y/m/d')]);
+            if(Carbon::parse($until)->isPast())
+                throw ValidationException::withMessages(['discount_until' => 'تاریخ پایان تخفیف گذشته است']);
+            if(! $discount || (int) $discount->value !== (int) $request->discount || $discount->expire_at != $until)
+                $product->addDiscount((int) $request->discount, $until);
+        }
+        elseif($discount){
+            // "expire_at >= now" counts the current second as running
+            $discount->update(['expire_at' => Carbon::now()->subSecond()]);
+        }
+
+        $product->update(['warranty' => $request->warranty]);
+    }
+
+    /** "1,250,000" or Persian digits -> "1250000"; text such as «تماس بگیرید» is kept. */
+    private function plainNumber($value)
+    {
+        $value = strtr(trim((string) $value), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
+        $digits = str_replace([',', '،', ' '], '', $value);
+        return is_numeric($digits) ? $digits : $value;
+    }
+
+    /** Jalali "1405-09-30" (or with slashes) -> "2026-12-21 23:59:59", null when invalid. */
+    private function jalaliEndOfDay($date)
+    {
+        $date = str_replace('/', '-', $this->plainNumber($date));
+        if(! preg_match('/^\d{4}-\d{1,2}-\d{1,2}$/', $date))
+            return null;
+        try{
+            return \Morilog\Jalali\CalendarUtils::createDatetimeFromFormat('Y-m-d H:i:s', $date.' 23:59:59')->format('Y-m-d H:i:s');
+        }
+        catch (\Exception $e){
+            return null;
+        }
     }
 
     public function addAttribute($id)
@@ -240,44 +378,70 @@ class ProductController extends Controller
         return back()->with(['success' => 'ویژگی های محصول ذخیره شد']);
     }
 
+    /** The "special offer" switch of the product list. */
+    public function toggleOffer($id, Request $request)
+    {
+        $product = Product::withTrashed()->findOrFail($id);
+        $product->update(['special_offer' => $request->boolean('status')]);
+
+        $note = $product->special_offer
+            ? 'به پیشنهاد ویژه اضافه شد'.($product->quantity > 0 ? '' : '؛ ولی تا موجود نشود نمایش داده نمی شود')
+            : ($product->discount ? 'از انتخاب دستی خارج شد؛ ولی چون تخفیف فعال دارد همچنان در پیشنهاد ویژه است' : 'از پیشنهاد ویژه خارج شد');
+        return response()->json(['code' => 100, 'class' => 'success', 'msg' => $note, 'status' => (bool) $product->special_offer]);
+    }
+
+    /** Price and discount modal of the product list. An empty field is left as it is; discount 0 ends the running one. */
     public function addPrice(Request $request)
     {
-        DB::beginTransaction();
-        try{
-            $product = Product::withTrashed()->find($request->product);
-            // a variable product is priced per combination; only its discount is set here
-            if($product->isVariable() AND $request->filled('price')){
-                DB::rollBack();
-                return response()->json([
-                    'code' => 0,
-                    'msg' => 'قیمت این محصول بر اساس ترکیب ویژگی ها تعیین می شود؛ از صفحه «ویژگی ها، قیمت و موجودی» تغییر دهید',
-                    'class' => 'error'
-                ]);
-            }
-            if($request->has('price') AND $request->price != NULL)
-                $product->addPrice($request->price);
-            if($request->has('discount') AND $request->discount != NULL){
-                $Jalalian = $request->expire_at.' 23:59:59';
-                $dateTime = \Morilog\Jalali\CalendarUtils::createDatetimeFromFormat('Y-m-d H:i:s', $Jalalian)->format('Y-m-d H:i:s');
-                $product->addDiscount($request->discount, $dateTime);
-            }
+        $fail = function($msg){
+            return response()->json(['code' => 0, 'msg' => $msg, 'class' => 'error']);
+        };
+        $product = Product::withTrashed()->find($request->product);
+        if(! $product)
+            return $fail('محصول پیدا نشد');
 
-            DB::commit();
-            return response()->json([
-                'code' => 100,
-                'msg' => 'قیمت بروز شد',
-                'class' => 'success'
-            ]);
-        }
-        catch (\Exception $e){
-            DB::rollBack();
-            return response()->json([
-                'code' => 0,
-                'msg' => 'خطایی رخ داد',
-                'class' => 'error'
-            ]);
+        $price = $request->filled('price') ? $this->plainNumber($request->price) : null;
+        $discount = $request->filled('discount') ? $this->plainNumber($request->discount) : null;
+        // a variable product is priced per combination; only its discount is set here
+        if($product->isVariable() AND $price !== null)
+            return $fail('قیمت این محصول بر اساس ترکیب ویژگی ها تعیین می شود؛ از صفحه «ویژگی ها، قیمت و موجودی» تغییر دهید');
+        if($price === null AND $discount === null)
+            return $fail('قیمت یا درصد تخفیف را وارد کنید');
+        if($price !== null AND (mb_strlen($price) > 40 OR (is_numeric($price) AND $price <= 0)))
+            return $fail('قیمت معتبر نیست');
+
+        $until = null;
+        if($discount !== null){
+            if(! ctype_digit((string) $discount) OR (int) $discount > 99)
+                return $fail('درصد تخفیف باید عددی بین ۱ تا ۹۹ باشد (۰ برای حذف تخفیف)');
+            if((int) $discount > 0){
+                $until = $this->jalaliEndOfDay($request->expire_at);
+                if(! $until)
+                    return $fail('تاریخ پایان تخفیف را درست وارد کنید؛ مثلا '.\Morilog\Jalali\Jalalian::now()->addDays(7)->format('Y/m/d'));
+                if(Carbon::parse($until)->isPast())
+                    return $fail('تاریخ پایان تخفیف گذشته است');
+            }
         }
 
+        DB::transaction(function() use ($product, $price, $discount, $until){
+            if($price !== null){
+                $current = $product->prices()->whereNull('variant_id')->whereNull('end_at')->first();
+                $currentValue = $current ? ($current->value ?? $current->detail) : null;
+                if((string) $currentValue !== (string) $price)
+                    $product->addPrice($price);
+            }
+            if($discount !== null){
+                // "expire_at >= now" counts the current second as running
+                \App\Models\Discount::where('product_id', $product->id)->where('expire_at', '>=', Carbon::now())
+                    ->update(['expire_at' => Carbon::now()->subSecond()]);
+                if((int) $discount > 0)
+                    $product->addDiscount((int) $discount, $until);
+            }
+        });
+
+        $msg = $discount !== null && (int) $discount === 0 ? 'ذخیره شد؛ تخفیف محصول حذف شد' : 'قیمت و تخفیف ذخیره شد';
+        session()->flash('success', $msg);
+        return response()->json(['code' => 100, 'msg' => $msg, 'class' => 'success']);
     }
 
     public function edit($id)
@@ -290,42 +454,47 @@ class ProductController extends Controller
 
     public function update($id, Request $request)
     {
-//        $request->offsetSet('flag', str_replace(' ', '-', $request->flag));
+        $product = Product::withTrashed()->with('metaTag')->findOrFail($id);
+        $request->merge(['flag' => $this->typedFlag($request)]);
 
-        $this->validate($request,[
+        $this->validate($request, array_merge([
             'title' => 'required',
             'category' => 'required|array|min:1',
             'category.*' => 'required|numeric|exists:categories,id',
             'detail' => 'nullable',
-            'quantity' => 'required|min:0',
+            'quantity' => 'required|integer|min:0',
+            'images' => 'nullable|string',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
-        ],[
-            'title.required' => 'عنوان محصول را وارد کنید',
-            'category.required' => 'انتخاب دسته بندی لازم است',
-            'detail.required' => 'جزئیات محصول را وارد کیند',
-            'flag.required' => 'پیوند یکتای محصول را وارد کنید',
-            'flag.unique' => 'پیوند یکتای وارد شده از قبل وجود دارد',
-            'meta_title.required' => 'متا تگ عنوان را وارد کنید',
-            'description.required' => 'متاتگ توضیحات را وارد کنید',
-            'quantity.required' => 'تعداد موجود در انبار را مشخص کنید',
-        ]);
-        $product = Product::withTrashed()->find($id);
-        $product->edit($request);
-        $product->categories()->sync($request->category);
-        $product->carModels()->sync($request->input('car_models', []));
-        if($product->metaTag){
-            $product->editMetaTag($request);
+            'flag' => ['nullable', 'max:255', $this->uniqueFlag($product)],
+        ], $this->pricingRules()), $this->formMessages());
+
+        if(! $request->filled('flag'))
+            $request->merge(['flag' => $this->flagFromTitle($request->title, $product)]);
+
+        DB::beginTransaction();
+        try{
+            $product->edit($request);
+            $product->categories()->sync($request->category);
+            $product->carModels()->sync($request->input('car_models', []));
+            if($request->has('images'))
+                $product->syncImages(explode(',', (string) $request->images));
+            if($product->metaTag){
+                $product->editMetaTag($request);
+            }
+            else{
+                $product->addMetaTag($request);
+            }
+            $this->savePricing($product, $request);
+            DB::commit();
         }
-        else{
-            $product->addMetaTag($request);
+        catch (ValidationException $exception){
+            DB::rollBack();
+            throw $exception;
         }
 
         return back()->with('success' , 'ویرایش شد');
     }
-
-
-
     public function getImages($id)
     {
         $product = Product::withTrashed()->with('files')->find($id);

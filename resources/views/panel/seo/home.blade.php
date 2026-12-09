@@ -31,7 +31,6 @@
     </div>
     </section>
 @stop
-@include('panel.part.filelist', ['type' => 'radio', 'size' => [400]])
 <!-- ./wrapper -->
 @section('js')
 <script>

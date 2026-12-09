@@ -73,6 +73,7 @@
 
                 if (opt.tagName === 'OPTION') {
                     opt.selected = isSelected;
+                    opt.dataset.soldout = inStock ? '' : '1';
                     opt.textContent = opt.dataset.label + (inStock ? '' : ' (ناموجود)');
                 } else {
                     opt.classList.toggle('is-selected', isSelected);
@@ -81,6 +82,9 @@
                 }
                 if (isSelected) axis.querySelector('[data-axis-selected]').textContent = opt.dataset.label;
             });
+            // the styled dropdown (js/dropdown-2026.js) redraws from the select
+            var select = axis.querySelector('select');
+            if (select) select.dispatchEvent(new Event('hl:refresh'));
         });
 
         var variant = current();

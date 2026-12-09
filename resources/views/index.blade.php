@@ -17,7 +17,7 @@
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl2')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl5')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
@@ -25,6 +25,11 @@
 <main class="mp-home">
 
     @include('part.home.hero')
+
+    {{-- the vehicle finder card overlaps the bottom edge of the hero --}}
+    <div class="hl-home-finder">
+        @include('part.home.finder')
+    </div>
 
     {{-- ============ Perks ============ --}}
     <section class="mp-perks" aria-label="مزایای خرید">
@@ -46,7 +51,11 @@
         </div>
     </section>
 
-    @include('part.home.finder')
+    {{-- ============ Special offers (running discounts) ============ --}}
+    @include('part.home.offers')
+
+    {{-- ============ Categories ============ --}}
+    @include('part.home.categories')
 
     {{-- ============ Promo slider (admin banners) ============ --}}
     @if(sizeof($sliders))
@@ -102,38 +111,6 @@
                 </a>
             @endforeach
         </section>
-    @endif
-
-    {{-- ============ Categories ============ --}}
-    @if(sizeof($categories))
-    <section class="mp-section mp-cats" data-reveal>
-        <header class="mp-section__head">
-            <h2 class="mp-section__title">خرید بر اساس دسته‌بندی</h2>
-            <div class="mp-section__nav">
-                <button type="button" class="mp-nav-btn mp-nav-prev" aria-label="قبلی"><i class="fas fa-chevron-right"></i></button>
-                <button type="button" class="mp-nav-btn mp-nav-next" aria-label="بعدی"><i class="fas fa-chevron-left"></i></button>
-            </div>
-        </header>
-        <div class="swiper mp-cats__swiper">
-            <div class="swiper-wrapper">
-                @foreach($categories as $category)
-                    <div class="swiper-slide mp-cats__slide">
-                        <a class="mp-cat" href="{{\App\Libraries\Helper::link($category)}}">
-                            <span class="mp-cat__ring">
-                                @if(@$category->file->data->url)
-                                    <span class="mp-cat__img"
-                                          style="background-image: url('{{\App\Libraries\Helper::image(@$category->file->data->url)}}');"></span>
-                                @else
-                                    <span class="mp-cat__img mp-cat__img--empty"><i class="fas fa-th-large"></i></span>
-                                @endif
-                            </span>
-                            <h3 class="mp-cat__title">{{$category->title}}</h3>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
     @endif
 
     {{-- ============ Middle banners (bento) ============ --}}
@@ -196,48 +173,23 @@
                     <div class="swiper-wrapper">
                         @foreach($content as $product)
                             <div class="swiper-slide">
-                                <article class="mp-card {{$product->quantity == 0 ? 'is-out' : ''}}">
-                                    <a class="mp-card__media" href="{{\App\Libraries\Helper::link($product)}}">
-                                        <img src="{{\App\Libraries\Helper::image(@$product->file->data->url)}}"
-                                             alt="{{$product->name}}" width="400" height="400" loading="lazy">
-                                        @if($product->quantity == 0)
-                                            <span class="mp-badge mp-badge--muted">ناموجود</span>
-                                        @elseif($product->discount)
-                                            <span class="mp-badge mp-badge--off">{{'%'.$product->discount->value}} تخفیف</span>
-                                        @endif
-                                    </a>
-                                    <div class="mp-card__body">
-                                        <a href="{{\App\Libraries\Helper::link($product)}}">
-                                            <h3 class="mp-card__title">{{$product->name}}</h3>
-                                        </a>
-                                        <div class="mp-card__foot">
-                                            <div class="mp-card__price">
-                                                @if($product->quantity == 0)
-                                                    <span class="mp-card__na">ناموجود</span>
-                                                @else
-                                                    @include('part.price', ['product' => $product])
-                                                @endif
-                                            </div>
-                                            <a href="{{\App\Libraries\Helper::link($product)}}"
-                                               class="mp-card__cta" title="خرید محصول" aria-label="خرید محصول">
-                                                <i class="fas fa-shopping-bag"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </article>
+                                @include('part.product-card', ['product' => $product])
                             </div>
                         @endforeach
                     </div>
                 </div>
             @endif
         </section>
-        @if($loop->first)
+        {{-- the guide band goes after the second section, so it doesn't sit right under the dark featured one --}}
+        @if($loop->iteration == min(2, $loop->count))
             @include('part.home.guide')
         @endif
     @endforeach
     @if($sections->isEmpty())
         @include('part.home.guide')
     @endif
+
+    @include('part.home.brands')
 
     @include('part.home.consult')
 
@@ -309,32 +261,6 @@
 
         restart();
     })();
-
-    // Categories slider: fixed-width items, as many as fit.
-    document.querySelectorAll('.mp-cats').forEach(function (section) {
-        new Swiper(section.querySelector('.mp-cats__swiper'), {
-            rtl: true,
-            slidesPerView: 'auto',
-            spaceBetween: 12,
-            watchOverflow: true,
-            grabCursor: true,
-            freeMode: {enabled: true, sticky: false},
-            navigation: {
-                nextEl: section.querySelector('.mp-nav-next'),
-                prevEl: section.querySelector('.mp-nav-prev'),
-                disabledClass: 'is-disabled'
-            },
-            breakpoints: {
-                768: {spaceBetween: 18, slidesPerGroup: 3}
-            },
-            on: {
-                // center the row when every category fits (no sliding needed)
-                init: function (sw) { sw.el.classList.toggle('is-locked', sw.isLocked); },
-                lock: function (sw) { sw.el.classList.add('is-locked'); },
-                unlock: function (sw) { sw.el.classList.remove('is-locked'); }
-            }
-        });
-    });
 
     // Every home section is a slider: 4.5 cards on desktop, 2.5 on mobile.
     document.querySelectorAll('.mp-section .mp-swiper').forEach(function (el) {

@@ -1,6 +1,7 @@
 <div class="form-group">
     <label for="exampleInputEmail1">پیوند یکتا (فقط قسمت آخر url را شامل می شود)</label>
     <input type="text" name="flag" value="{{isset($data) ? str_replace('-', ' ', optional($data->metaTag)->flag) : old('flag')}}" class="form-control" id="exampleInputEmail1" placeholder="">
+    @isset($flag_hint)<p class="help-block">{{$flag_hint}}</p>@endisset
 </div>
 <div class="form-group">
     <label for="exampleInputEmail1">متا عنوان</label>

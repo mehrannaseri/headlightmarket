@@ -27,11 +27,8 @@
                         </div>
                         @include('panel.part.meta_tags', ['data' => $category])
                         <div class="form-group">
-                            <div class="form-group">
-                                <input type="hidden" name="images" id="images" value="{{@$category->file->data->id}}">
-                                <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
-                            </div>
-                            <img src="{{@\App\Libraries\Helper::image($category->file->data->url)}}" width="70" height="70">
+                            <label>عکس دسته بندی</label>
+                            @include('panel.part.media-picker', ['name' => 'images', 'selected' => [@$category->file->data->id]])
                         </div>
                     </div>
                     <!-- /.box-body -->
@@ -44,7 +41,6 @@
         </div>
     </div>
     </section>
-    @include('panel.part.filelist', ['id' => @$category->file->data->id, 'type' => 'radio'])
 @stop
 <!-- ./wrapper -->
 @section('js')

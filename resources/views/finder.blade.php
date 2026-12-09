@@ -5,7 +5,7 @@
     <meta name="description" content="خرید {{$title}} با ضمانت اصالت کالا و ارسال سریع از فروشگاه {{config('setting.brand.name')}}.">
     <meta name="robots" content="noindex, follow">
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
 </head>
 <body class="mp-search-page mp-finder-page">
   @include('part.header')

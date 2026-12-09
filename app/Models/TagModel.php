@@ -14,9 +14,13 @@ class TagModel extends Model
         return $this->belongsTo(Tag::class);
     }
 
+    /** Sets the tags of $request->model (a class the controller has checked) to $request->tag */
     public static function add($request)
     {
-        $model = $request->model::find($request->id);
-        $model->tags()->sync($request->tag);
+        $model = $request->model::withTrashed()->find($request->id);
+        if(! $model)
+            return false;
+        $model->tags()->sync($request->tag ?? []);
+        return true;
     }
 }

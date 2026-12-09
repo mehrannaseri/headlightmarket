@@ -3,13 +3,13 @@
 <link rel="icon" type="image/svg+xml" href="{{asset('js/images/favicon-headlight.svg')}}"/>
 <link rel="alternate icon" href="{{asset('js/images/favicon-headlight.ico')}}"/>
 <link rel="apple-touch-icon" href="{{asset('js/images/apple-touch-icon-headlight.png')}}"/>
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#14161b">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" as="style" href="{{asset('css/bootstrap.min.css')}}">
 <link  rel="stylesheet" as="style" href="{{asset('css/all.css')}}">
 <link rel="stylesheet preload" as="style" href="{{asset('css/style.css?v=2.1')}}">
-<link rel="stylesheet" href="{{asset('css/theme-2026.css?v=hl2')}}">
+<link rel="stylesheet" href="{{asset('css/theme-2026.css?v=hl7')}}">
 <style>
     .aspect-ratio-box {
         background: white;

@@ -16,9 +16,8 @@
                             <input type="text" name="title" value="{{$blog->title}}" class="form-control" id="exampleInputEmail1" placeholder="">
                         </div>
                         <div class="form-group">
-                            <input type="hidden" name="images" id="images" value="{{optional($blog->file)->id}}">
-                            <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
-                            <img src="{{@\App\Libraries\Helper::image(optional($blog->file)->url)}}" width="70" height="70">
+                            <label>عکس مقاله</label>
+                            @include('panel.part.media-picker', ['name' => 'images', 'selected' => [optional($blog->file)->id]])
                         </div>
                         @include('panel.part.meta_tags', ['data' => $blog])
                         <div class="form-group">
@@ -37,7 +36,6 @@
     </div>
     </section>
 @stop
-@include('panel.part.filelist', ['type' => 'radio', 'size' => [1200, NULL], 'id' => optional($blog->file)->id])
 <!-- ./wrapper -->
 @section('js')
 <script>

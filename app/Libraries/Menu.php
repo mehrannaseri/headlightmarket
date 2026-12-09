@@ -19,6 +19,7 @@ class Menu
             $main_menu = $categories->merge($tags);
 
             $result = '<li class="home hover custom_active"><a href="'.URL::asset('').'">خانه</a></li>';
+            $result .= '<li class="hover"><a href="'.URL::asset('shop').'">فروشگاه</a></li>';
             foreach($main_menu as $menu){
                 if(! in_array($menu->id, self::$showed)){
                     array_push(self::$showed, $menu->id);

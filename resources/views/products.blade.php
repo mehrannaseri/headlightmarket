@@ -3,7 +3,7 @@
 <head>
     {!! \App\Libraries\Seo::metaTag(get_class($category), $category->id, $category) !!}
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     {!! $list_schema !!}
     {!! \App\Libraries\SchemaGenerator::breadCrumb($category) !!}
 </head>
@@ -120,50 +120,6 @@ $faqs = \App\Libraries\Helper::ShowFaq($category);
             btn.textContent = open ? btn.getAttribute('data-less') : btn.getAttribute('data-more');
         });
     });
-</script>
-<script>
-(function () {
-    function pad(n) { return n < 10 ? '0' + n : n; }
-
-    function updateCountdown(el) {
-        var expire = parseInt(el.getAttribute('data-expire'), 10) * 1000;
-        var now = Date.now();
-        var diff = expire - now;
-
-        if (diff <= 0) {
-            el.style.display = 'none';
-            return false;
-        }
-
-        var days  = Math.floor(diff / 86400000);
-        var hours = Math.floor((diff % 86400000) / 3600000);
-        var mins  = Math.floor((diff % 3600000) / 60000);
-        var secs  = Math.floor((diff % 60000) / 1000);
-
-        el.querySelector('.cd-days').textContent  = pad(days);
-        el.querySelector('.cd-hours').textContent = pad(hours);
-        el.querySelector('.cd-mins').textContent  = pad(mins);
-        el.querySelector('.cd-secs').textContent  = pad(secs);
-        return true;
-    }
-
-    function initCountdowns() {
-        var els = document.querySelectorAll('.discount-countdown');
-        if (!els.length) return;
-
-        els.forEach(function (el) { updateCountdown(el); });
-
-        setInterval(function () {
-            els.forEach(function (el) { updateCountdown(el); });
-        }, 1000);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initCountdowns);
-    } else {
-        initCountdowns();
-    }
-})();
 </script>
 </body>
 </html>

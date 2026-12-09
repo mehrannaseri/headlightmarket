@@ -49,6 +49,8 @@ Route::get('about', 'AboutController@aboutUs');
 
 Route::get('search', 'HomeController@search')->name('search');
 Route::get('finder', [\App\Http\Controllers\FinderController::class, 'index'])->name('finder');
+Route::get('offers', 'HomeController@offers')->name('offers');
+Route::get('shop', [\App\Http\Controllers\ShopController::class, 'index'])->name('shop');
 
 Route::get('/', 'HomeController@index')->name('home');
 Route::post('/subscribe', 'HomeController@subscribe');
@@ -121,6 +123,8 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::post('/save', 'FileController@store');
         Route::post('/size', 'FileController@addSize');
         Route::get('/optimize', 'FileController@Optimize');
+        Route::get('/library', [FileController::class, 'library']);
+        Route::post('/upload', [FileController::class, 'upload']);
         Route::delete('/{id}', [FileController::class, 'delete']);
     });
     Route::group(['prefix' => 'categories', 'middleware' => 'auth:admin'], function(){
@@ -159,6 +163,7 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::post('/attribute', 'ProductController@saveAttribute');
         Route::get('/attribute/remove/{product_id}/{id}', 'ProductController@removeAttribute');
         Route::post('/price', 'ProductController@addPrice');
+        Route::post('/{id}/offer', 'ProductController@toggleOffer');
         Route::get('/edit/{id}', 'ProductController@edit');
         Route::post('/update/{id}', 'ProductController@update');
         Route::get('/images/{id}', 'ProductController@getImages');

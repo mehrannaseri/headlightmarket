@@ -1,17 +1,5 @@
 @extends('panel.part.master')
 
-@section('css')
-    <link rel="stylesheet" type="text/css" media="all" href="{{asset('dist/aqua/theme.css')}}" title="Aqua" />
-    <style>
-        .datepicker-plot-area{
-            z-index: 9999 !important;
-        }
-        .calendar{
-            z-index: 9999 !important;
-        }
-    </style>
-@stop
-
 @section('content')
     <section class="content">
     <div class="row">
@@ -38,7 +26,7 @@
                                 </td>
                                 <td>
                                     <a href="#" title="متن مقاله" onclick="open_model('{{str_replace(["\n","\t", "\r"], '', $item->detail)}}')" class="btn-sm btn-default"><i class="fa fa-text-width"></i></a>
-                                    <a href="javascript:void(0)" title="تغییر تاریخ انتشار مقاله" onclick="open_date('{{$item->id}}')" class="btn-sm btn-info"><i class="fa fa-calendar"></i></a>
+                                    <a href="javascript:void(0)" title="تغییر تاریخ انتشار مقاله" onclick="open_date('{{$item->id}}', '{{$item->publication_at}}')" class="btn-sm btn-info"><i class="fa fa-calendar"></i></a>
                                     <a title="ویرایش" href="{{asset('panel/blog/edit/'.$item->id)}}" class="btn-sm btn-success"><i class="success fa fa-edit"></i></a>
                                     <a title="افزودن تگ" href="{{asset('panel/tags/blog/'.$item->id)}}" class="btn-sm btn-default"><i class="success fa fa-tags"></i></a>
                                     @if($item->deleted_at == NULL)
@@ -96,7 +84,7 @@
                         <input type="hidden" name="blog" value="" id="blog_id" >
                         <div class="form-group">
                             <label for="exampleInputFile">تاریخ جدید</label>
-                            <input type="text" id="publication_at" name="publication_at" class="form-control pull-left">
+                            <input type="text" id="publication_at" name="publication_at" class="form-control" dir="ltr" data-jdate data-jdate-time required placeholder="{{\Morilog\Jalali\Jalalian::now()->format('Y/m/d H:i')}}">
                         </div>
                         <div class="form-group">
                             <button type="submit" class="btn btn-success pull-right">ذخیره</button>
@@ -113,32 +101,10 @@
         </div>
         <!-- /.modal-dialog -->
     </div>
-    @include('panel.part.filelist', ['type' => 'checkbox'])
 @stop
 <!-- ./wrapper -->
 @section('js')
-    <script type="text/javascript" src="{{asset('dist/js/jalali/jalali.js')}}"></script>
-
-    <!-- import the calendar script -->
-    <script type="text/javascript" src="{{asset('dist/js/jalali/calendar.js')}}"></script>
-
-    <!-- import the calendar script -->
-    <script type="text/javascript" src="{{asset('dist/js/jalali/calendar-setup.js')}}"></script>
-
-    <!-- import the language module -->
-    <script type="text/javascript" src="{{asset('dist/js/jalali/calendar-fa.js')}}"></script>
 <script>
-    $(document).ready(function () {
-        Calendar.setup({
-            inputField: 'publication_at',
-            button: 'date_btn',
-            ifFormat: '%H:%M:%S %Y-%m-%d',
-            dateType: 'jalali',
-            showsTime :  true,
-            timeFormat  :  "24",
-            weekNumbers  : false
-        });
-    });
     var image_url = '{{asset(Storage::url(''))}}';
     var Id = 0;
 
@@ -147,8 +113,9 @@
         document.getElementById('detail_area').innerHTML = text;
         $('#modal-detail').modal('show');
     }
-    function open_date(id){
+    function open_date(id, date){
         document.getElementById('blog_id').value = id;
+        document.getElementById('publication_at').value = date ? date.replace(/-/g, '/').slice(0, 16) : '';
         $('#modal-date').modal('show');
     }
 

@@ -9,9 +9,9 @@
     <link rel="stylesheet" href="{{asset('css/ratyo.css')}}">
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('css/satisfaction.css')}}">
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl2')}}">
-    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl4')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl5')}}">
+    <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl7')}}">
 </head>
 <body class="mp-pdp-page">
 @include('part.header')
@@ -374,15 +374,28 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
 
         <section id="specific" class="mp-block">
             <h2 class="mp-plp__section-title">مشخصات</h2>
-            @if(sizeof($values) > 0)
-                <dl class="mp-specs">
-                    @foreach($values as $key => $value)
-                        <div class="mp-specs__row">
-                            <dt>{{$key}}</dt>
-                            <dd>{{$value}}</dd>
-                        </div>
-                    @endforeach
-                </dl>
+            @if(sizeof($values) > 0 || $specifications->isNotEmpty())
+                @if(sizeof($values) > 0)
+                    <dl class="mp-specs">
+                        @foreach($values as $key => $value)
+                            <div class="mp-specs__row">
+                                <dt>{{$key}}</dt>
+                                <dd>{{$value}}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endif
+                @foreach($specifications as $group => $rows)
+                    <h3 class="mp-specs__group">{{$group}}</h3>
+                    <dl class="mp-specs">
+                        @foreach($rows as $spec)
+                            <div class="mp-specs__row">
+                                <dt>{{$spec->key}}</dt>
+                                <dd>{{$spec->value}}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endforeach
             @else
                 <p class="mp-block__empty"><i class="far fa-file-alt"></i>مشخصاتی برای این کالا ثبت نشده است.</p>
             @endif
@@ -545,7 +558,7 @@ $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\
 </script>
 <script src="{{asset('js/product_detail.js')}}?v=2"></script>
 <script src="{{asset('js/cart.js')}}?v=3"></script>
-<script src="{{asset('js/variants.js')}}?v=1"></script>
+<script src="{{asset('js/variants.js')}}?v=2"></script>
 <script>
 (function () {
     function pad(n) { return n < 10 ? '0' + n : n; }

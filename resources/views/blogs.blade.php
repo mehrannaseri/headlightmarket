@@ -4,7 +4,7 @@
     {!! \App\Libraries\Seo::metaTag('Blog') !!}
     <meta charset="utf-8">
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">
 </head>
 <body class="mp-blog-page">

@@ -15,6 +15,9 @@
                     <input type="hidden" name="model" value="{{get_class($model)}}">
                     <div class="box-body">
                         <div class="form-group">
+                            @if($tags->isEmpty())
+                                <p class="text-muted">هنوز برچسب فعالی تعریف نشده است. از <a href="{{asset('panel/tags/new')}}">افزودن برچسب</a> بسازید.</p>
+                            @endif
                             @foreach($tags as $tag)
                                 <div class="values col-sm-2">
                                     <label>

@@ -19,8 +19,8 @@ class TitleController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'required|unique:titles,title,'.$request->title
-        ]);
+            'title' => 'required|max:191|unique:titles,title'
+        ], [], ['title' => 'عنوان']);
         if($validator->fails())
             throw new ValidationException($validator);
         Title::create([
@@ -31,8 +31,9 @@ class TitleController extends Controller
     public function update(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'required|unique:titles,id,'.$request->id
-        ]);
+            'id' => 'required|exists:titles,id',
+            'title' => 'required|max:191|unique:titles,title,'.(int) $request->id
+        ], [], ['title' => 'عنوان']);
         if($validator->fails())
             throw new ValidationException($validator);
         $title = Title::find($request->id);

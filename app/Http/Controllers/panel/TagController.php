@@ -11,6 +11,7 @@ use App\Models\TagModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class TagController extends Controller
@@ -19,12 +20,14 @@ class TagController extends Controller
     {
         if(strcasecmp($model, 'product') == 0){
             $model = Product::withTrashed()->find($id);
-            $title = 'افزودن تگ برای محصول : '.$model->name;
+            $title = 'افزودن تگ برای محصول : '.optional($model)->name;
         }
         elseif(strcasecmp($model, 'blog') == 0){
             $model = Blog::withTrashed()->find($id);
-            $title = 'افزودن تگ برای مقاله :  '.$model->title;
+            $title = 'افزودن تگ برای مقاله :  '.optional($model)->title;
         }
+        if(! is_object($model))
+            return back()->with('danger', 'پیدا نشد');
 
         $m_tags = $model->tags->pluck('id')->toArray();
 
@@ -47,15 +50,18 @@ class TagController extends Controller
     public function addTag(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'id' => 'required',
-            'tag' => 'required|array',
-            'tag.*' => 'required|numeric'
+            'id' => 'required|integer',
+            'model' => ['required', Rule::in([Product::class, Blog::class])],
+            // no ticked tag clears them all
+            'tag' => 'nullable|array',
+            'tag.*' => 'integer|exists:tags,id'
         ]);
         if($validator->fails())
             throw new ValidationException($validator);
 
-        TagModel::add($request);
-        return back()->with('success' , 'برچسب ها اضافه شد');
+        if(! TagModel::add($request))
+            return back()->with('danger', 'پیدا نشد');
+        return back()->with('success' , 'برچسب ها ذخیره شد');
     }
 
     public function list()

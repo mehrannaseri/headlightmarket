@@ -115,7 +115,6 @@
         </div>
         <!-- /.modal-dialog -->
     </div>
-    @include('panel.part.filelist', ['type' => 'checkbox'])
 @stop
 <!-- ./wrapper -->
 @section('js')

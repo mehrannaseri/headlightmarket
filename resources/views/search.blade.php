@@ -5,7 +5,7 @@
     <meta name="description" content="نتایج جستجوی «{{request('q')}}» در محصولات و مقالات فروشگاه اینترنتی {{config('setting.brand.name')}}.">
     <meta name="robots" content="noindex, follow">
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">
 </head>
 <body class="mp-search-page">

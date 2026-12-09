@@ -26,8 +26,8 @@
                         </div>
                         @include('panel.part.meta_tags')
                         <div class="form-group">
-                            <input type="hidden" name="images" id="images">
-                            <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
+                            <label>عکس دسته بندی</label>
+                            @include('panel.part.media-picker', ['name' => 'images'])
                         </div>
                     </div>
                     <!-- /.box-body -->
@@ -40,7 +40,6 @@
         </div>
     </div>
     </section>
-    @include('panel.part.filelist', ['type' => 'radio'])
 @stop
 <!-- ./wrapper -->
 @section('js')

@@ -28,7 +28,7 @@
             @if(auth()->guard('admin')->user()->hasFullAccess() || auth()->guard('admin')->user()->full_access === 3)
                 <li>
                     <a href="{{asset('panel/new-products')}}">
-                        <i class="fa fa-th"></i> <span>محصولات</span>
+                        <i class="fa fa-list-alt"></i> <span>قیمت محصولات جدید</span>
                         <span class="pull-left-container"></span>
                     </a>
                 </li>
@@ -39,6 +39,22 @@
                         <i class="fa fa-th"></i> <span>داشبرد</span>
                         <span class="pull-left-container"></span>
                     </a>
+                </li>
+                <li class="treeview {{request()->is('panel/products*') || request()->is('panel/vehicles*') || request()->is('panel/attributes*') ? 'active menu-open' : ''}}">
+                    <a href="#">
+                        <i class="fa fa-cubes"></i>
+                        <span>محصولات فروشگاه</span>
+                        <span class="pull-left-container">
+              <i class="fa fa-angle-right pull-left"></i>
+            </span>
+                    </a>
+                    <ul class="treeview-menu">
+                        <li><a href="{{asset('panel/products')}}"><i class="fa fa-list"></i>لیست محصولات</a></li>
+                        <li><a href="{{asset('panel/products/add')}}"><i class="fa fa-plus"></i>افزودن محصول</a></li>
+                        <li><a href="{{asset('panel/products?type=offer')}}"><i class="fa fa-bolt"></i>پیشنهادهای ویژه (تخفیف دار)</a></li>
+                        <li><a href="{{asset('panel/vehicles')}}"><i class="fa fa-car"></i>برند و مدل خودرو</a></li>
+                        <li><a href="{{asset('panel/attributes')}}"><i class="fa fa-th"></i>ویژگی ها (رنگ، پایه، ...)</a></li>
+                    </ul>
                 </li>
                 @if(auth()->guard('admin')->user()->hasFullAccess())
                     <li>
@@ -131,18 +147,6 @@
                         <span class="pull-left-container"></span>
                     </a>
                 </li>
-                <li>
-                    <a href="{{asset('panel/attributes')}}">
-                        <i class="fa fa-th"></i> <span>ویژگی های محصولات</span>
-                        <span class="pull-left-container"></span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{asset('panel/vehicles')}}">
-                        <i class="fa fa-car"></i> <span>برند و مدل خودرو</span>
-                        <span class="pull-left-container"></span>
-                    </a>
-                </li>
                 <li class="treeview">
                     <a href="#">
                         <i class="fa fa-tags"></i>
@@ -167,19 +171,6 @@
                     <ul class="treeview-menu">
                         <li><a href="{{asset('panel/categories')}}"><i class="fa fa-circle-o"></i>لیست</a></li>
                         <li><a href="{{asset('panel/categories/add')}}"><i class="fa fa-circle-o"></i>افزودن</a></li>
-                    </ul>
-                </li>
-                <li class="treeview">
-                    <a href="#">
-                        <i class="fa fa-pie-chart"></i>
-                        <span>محصولات</span>
-                        <span class="pull-left-container">
-              <i class="fa fa-angle-right pull-left"></i>
-            </span>
-                    </a>
-                    <ul class="treeview-menu">
-                        <li><a href="{{asset('panel/products')}}"><i class="fa fa-circle-o"></i>لیست</a></li>
-                        <li><a href="{{asset('panel/products/add')}}"><i class="fa fa-circle-o"></i>افزودن</a></li>
                     </ul>
                 </li>
                 <li class="treeview">

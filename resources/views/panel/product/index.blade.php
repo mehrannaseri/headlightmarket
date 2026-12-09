@@ -12,6 +12,14 @@
     .product-table .product-col { min-width: 200px; }
     .product-table .cars-col { min-width: 140px; }
     .product-actions { width: 196px; min-width: 196px; }
+    .offer-switch { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; font-weight: normal; font-size: 12px; cursor: pointer; user-select: none; }
+    .offer-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .offer-switch__track { position: relative; width: 34px; height: 18px; border-radius: 18px; background: #d2d6de; transition: background .2s; }
+    .offer-switch__track:after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .2s; }
+    .offer-switch input:checked + .offer-switch__track { background: #f39c12; }
+    .offer-switch input:checked + .offer-switch__track:after { transform: translateX(-16px); }
+    .offer-switch input:focus-visible + .offer-switch__track { box-shadow: 0 0 0 3px rgba(243, 156, 18, .35); }
+    .offer-auto { margin-top: 3px; font-size: 11px; color: #c87f0a; }
     .product-actions .btn { margin-bottom: 3px; }
 </style>
 @stop
@@ -56,6 +64,7 @@
                         <div class="col-sm-4 col-md-2 form-group">
                             <select name="type" class="form-control">
                                 <option value="">قیمت ساده و ترکیبی</option>
+                                <option value="offer" {{request('type') == 'offer' ? 'selected' : ''}}>فقط پیشنهاد ویژه (انتخابی یا تخفیف دار)</option>
                                 <option value="variable" {{request('type') == 'variable' ? 'selected' : ''}}>فقط دارای ترکیب (مثلا رنگ و پایه)</option>
                                 <option value="simple" {{request('type') == 'simple' ? 'selected' : ''}}>فقط قیمت ساده</option>
                             </select>
@@ -92,7 +101,7 @@
                             <th class="cars-col">خودروهای سازگار</th>
                             <th>قیمت (تومان)</th>
                             <th>موجودی</th>
-                            <th>تخفیف</th>
+                            <th>تخفیف / پیشنهاد ویژه</th>
                             <th>وضعیت</th>
                             <th></th>
                         </tr>
@@ -144,6 +153,14 @@
                                         {{$item->discount->value}}٪
                                         <div class="text-muted small">تا {{\Morilog\Jalali\Jalalian::fromDateTime($item->discount->expire_at)->format('Y/m/d')}}</div>
                                     @endif
+                                    <label class="offer-switch" title="نمایش در بخش «پیشنهاد ویژه» صفحه اصلی">
+                                        <input type="checkbox" data-offer-toggle="{{$item->id}}" {{$item->special_offer ? 'checked' : ''}}>
+                                        <span class="offer-switch__track"></span>
+                                        <span>ویژه</span>
+                                    </label>
+                                    @if($item->discount)
+                                        <div class="offer-auto" title="محصولات دارای تخفیف فعال خودکار در پیشنهاد ویژه نمایش داده می شوند"><i class="fa fa-bolt"></i> خودکار (تخفیف دار)</div>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($item->trashed())
@@ -155,7 +172,11 @@
                                 <td class="product-actions">
                                     <a href="{{asset('panel/products/edit/'.$item->id)}}" class="btn btn-success btn-xs" title="ویرایش اطلاعات، دسته بندی و خودروهای سازگار"><i class="fa fa-edit"></i> ویرایش</a>
                                     <a href="{{asset('panel/products/attribute/'.$item->id)}}" class="btn btn-warning btn-xs" title="ویژگی ها و ترکیب های قیمت (مثلا رنگ و پایه)"><i class="fa fa-sliders"></i> ویژگی و قیمت</a>
-                                    <a href="#" onclick="change_price('{{$item->id}}', {{$isVariable ? 'true' : 'false'}}); return false;" class="btn btn-info btn-xs" title="{{$isVariable ? 'تخفیف' : 'قیمت و تخفیف'}}"><i class="fa fa-money"></i></a>
+                                    <a href="#" onclick="change_price(this); return false;" data-id="{{$item->id}}" data-variable="{{$isVariable ? 1 : 0}}"
+                                       data-price="{{$isVariable ? '' : (optional($item->price)->value ?? optional($item->price)->detail)}}"
+                                       data-discount="{{optional($item->discount)->value}}"
+                                       data-expire="{{$item->discount ? \Morilog\Jalali\Jalalian::fromDateTime($item->discount->expire_at)->format('Y/m/d') : ''}}"
+                                       class="btn btn-info btn-xs" title="{{$isVariable ? 'تخفیف' : 'قیمت و تخفیف'}}"><i class="fa fa-money"></i></a>
                                     <a href="#" onclick="open_model('{{$item->id}}'); return false;" class="btn btn-default btn-xs" title="تصاویر"><i class="fa fa-picture-o"></i></a>
                                     <a href="#" onclick="open_warranty('{{$item->id}}'); return false;" class="btn btn-primary btn-xs" title="گارانتی"><i class="fa fa-shield"></i></a>
                                     <a href="{{asset('panel/products/description/'.$item->id)}}" class="btn btn-default btn-xs" title="توضیحات"><i class="fa fa-file-text"></i></a>
@@ -197,8 +218,8 @@
                         {{csrf_field()}}
                         <input type="hidden" name="product" id="product" value="">
                         <div class="form-group">
-                            <input type="hidden" name="images" id="images" value="">
-                            <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
+                            <label>افزودن عکس به محصول</label>
+                            @include('panel.part.media-picker', ['name' => 'images', 'multiple' => true, 'preset' => [800, 800]])
                         </div>
                         <div class="col-xs-12 box-footer">
                             <button type="submit" class="btn btn-primary">ارسال</button>
@@ -228,24 +249,29 @@
                         {{csrf_field()}}
                         <input type="hidden" name="product" value="" id="product_id" >
                         <div class="form-group" id="price_group">
-                            <label for="exampleInputFile">قیمت جدید</label>
-                            <input type="text" id="price" name="price" class="js-money" inputmode="numeric" autocomplete="off">
+                            <label for="price">قیمت</label>
+                            <input type="text" id="price" name="price" class="js-money form-control" inputmode="numeric" autocomplete="off">
                         </div>
                         <p class="alert alert-info" id="price_variable_note" style="display: none">
                             قیمت این محصول برای هر ترکیب (مثلا رنگ و پایه) جداگانه تعیین می شود؛ برای تغییر قیمت به صفحه
                             <a href="#" id="price_variable_link">ویژگی و قیمت</a>
                             بروید. تخفیف زیر روی همه ترکیب ها اعمال می شود.
                         </p>
-                        <div class="form-group">
-                            <label for="exampleInputFile">تخفیف جدید</label>
-                            <input type="text" id="discount" name="discount" placeholder="">
+                        <div class="row">
+                            <div class="form-group col-sm-6">
+                                <label for="discount">درصد تخفیف</label>
+                                <input type="text" id="discount" name="discount" class="form-control" inputmode="numeric" autocomplete="off" placeholder="مثلا 10">
+                                <p class="help-block">برای حذف تخفیف ۰ بزنید.</p>
+                            </div>
+                            <div class="form-group col-sm-6">
+                                <label for="expire">پایان تخفیف (شمسی)</label>
+                                <input type="text" id="expire" name="expire_at" class="form-control" dir="ltr" data-jdate data-jdate-min="today" autocomplete="off" placeholder="{{\Morilog\Jalali\Jalalian::now()->addDays(7)->format('Y/m/d')}}">
+                                <p class="help-block">تا پایان همین روز فعال است.</p>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="exampleInputFile">زمان پایان تخفیف</label>
-                            <input type="text" id="expire" name="expire_at" placeholder="1398-11-11">
-                        </div>
-                        <div class="form-group">
-                            <button onclick="updatePrice('{{asset('panel/products/price')}}')" type="button" class="btn btn-success pull-right">ذخیره</button>
+                        <p class="text-danger" id="price_error" style="display: none"></p>
+                        <div class="form-group clearfix">
+                            <button onclick="updatePrice('{{asset('panel/products/price')}}')" type="button" class="btn btn-success pull-right" id="price_save">ذخیره</button>
                         </div>
                     </form>
 
@@ -281,7 +307,6 @@
             </div>
         </div>
     </div>
-    @include('panel.part.filelist', ['type' => 'checkbox', 'size' => [400,800]])
 @stop
 <!-- ./wrapper -->
 @section('js')
@@ -293,6 +318,7 @@
     function open_model(id){
         Id = id;
         document.getElementById('product').value = id;
+        if(window.MediaPicker) MediaPicker.reset(document.getElementById('images'));
         getImageOnModal(id);
 
         $('#modal-files').modal('show');
@@ -318,6 +344,9 @@
         formData.append('discount', document.getElementById('discount').value);
         formData.append('expire_at', document.getElementById('expire').value);
         formData.append('product', document.getElementById('product_id').value);
+        var error = document.getElementById('price_error');
+        error.style.display = 'none';
+        $('#price_save').prop('disabled', true);
 
         $.ajax({
             type: 'POST',
@@ -325,15 +354,18 @@
             data: formData,
             success: function (data) {
                 if(data.code == 100){
-                    $.notify(
-                        data.msg,
-                        data.class
-                    );
-                    document.getElementById('price_form').reset();
+                    // the row shows the price and discount; the message comes back with the page
+                    location.reload();
+                    return;
                 }
-                else{
-                    alert(data.msg);
-                }
+                error.textContent = data.msg;
+                error.style.display = '';
+                $('#price_save').prop('disabled', false);
+            },
+            error: function (xhr) {
+                error.textContent = (xhr.responseJSON && xhr.responseJSON.msg) || 'ذخیره نشد؛ دوباره تلاش کنید';
+                error.style.display = '';
+                $('#price_save').prop('disabled', false);
             },
             cache: false,
             contentType: false,
@@ -406,9 +438,25 @@
         });
     }
 
-    function change_price(id, isVariable) {
+    // "special offer" switch: hand-picked products join the home page's special offers band
+    document.querySelectorAll('[data-offer-toggle]').forEach(function (box) {
+        box.addEventListener('change', function () {
+            box.disabled = true;
+            $.post('{{asset('panel/products')}}/' + box.dataset.offerToggle + '/offer', {status: box.checked ? 1 : 0})
+                .done(function (data) { $.notify(data.msg, data.class, {position: 'right'}); })
+                .fail(function () { box.checked = ! box.checked; $.notify('ذخیره نشد', 'error', {position: 'right'}); })
+                .always(function () { box.disabled = false; });
+        });
+    });
+
+    function change_price(button) {
+        var id = button.dataset.id, isVariable = button.dataset.variable === '1';
         document.getElementById('product_id').value = id;
-        document.getElementById('price').value = '';
+        document.getElementById('price').value = button.dataset.price ? moneyFormat(button.dataset.price) : '';
+        document.getElementById('discount').value = button.dataset.discount || '';
+        document.getElementById('expire').value = button.dataset.expire || '';
+        document.getElementById('price_error').style.display = 'none';
+        $('#price_save').prop('disabled', false);
         document.getElementById('price_group').style.display = isVariable ? 'none' : '';
         document.getElementById('price_variable_note').style.display = isVariable ? '' : 'none';
         document.getElementById('price_variable_link').href = '{{asset('panel/products/attribute')}}/' + id;

@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         // Vehicle finder and hero quick links: active brands (with active models) and the categories marked "in_finder".
-        \Illuminate\Support\Facades\View::composer(['part.home.finder', 'part.home.hero'], function ($view) {
+        \Illuminate\Support\Facades\View::composer(['part.home.finder', 'part.home.hero', 'part.home.brands'], function ($view) {
             $request = request();
             if (!$request->attributes->has('vehicle_finder')) {
                 $brands = \App\Models\CarBrand::active()

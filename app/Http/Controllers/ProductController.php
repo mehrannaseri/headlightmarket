@@ -50,18 +50,23 @@ class ProductController extends Controller
 //        if(! $product)
 //            return abort(404);
 
-        $metatag = MetaTag::with(['model' => function($query){
-            $query->with('faq_schema', 'advantage','active_comments', 'metaTag', 'rates','values.attribute', 'tags','categories', 'price', 'discount', 'files.data.size');
-        }])->byFlag($title)->first();
+        $relations = ['faq_schema', 'advantage', 'active_comments', 'metaTag', 'rates', 'values.attribute', 'tags', 'categories', 'price', 'discount', 'files.data.size'];
+        $withProduct = ['model' => function($query) use ($relations){
+            $query->with($relations);
+        }];
 
-        if(! $metatag){
-            $metatag = MetaTag::with(['model' => function($query){
-                $query->with('faq_schema', 'advantage','active_comments', 'metaTag', 'rates','values.attribute', 'tags','categories', 'price', 'discount', 'files.data.size');
-            }])->where('flag', 'like', "%{$title}%")->first();
-
-        }
-
+        // only product meta tags: a category can share the same flag
+        $metatag = MetaTag::with($withProduct)->where('model_type', Product::class)->byFlag($title)->first();
         $product = optional($metatag)->model;
+
+        // a product saved without a flag is linked by its name (see Helper::link)
+        if(! $product)
+            $product = Product::with($relations)->whereRaw("REPLACE(name, ' ', '-') = ?", [$title])->first();
+
+        if(! $product){
+            $metatag = MetaTag::with($withProduct)->where('model_type', Product::class)->where('flag', 'like', "%{$title}%")->first();
+            $product = optional($metatag)->model;
+        }
 
         if(! $product)
             return abort(404);
@@ -99,16 +104,11 @@ class ProductController extends Controller
         }
         $supporters = Support::all();
 
-        foreach($product->specifications as $spec){
-            $specifications[$spec->title->title] = array();
-        }
-
-        $product->specifications->map(function($spec) use (&$specifications){
-            foreach($specifications as $title => $value){
-                if($title == $spec->title->title)
-                    array_push($specifications[$title],  $spec);
-            }
-        });
+        // specifications grouped by their title, in the order the groups were added
+        $specifications = $product->specifications()->with('title')->orderBy('title_id')->orderBy('id')->get()
+            ->groupBy(function($spec){
+                return optional($spec->title)->title ?: \App\Models\Title::DEFAULT;
+            });
 
         $customer_rate = -1;
         if(Auth::guard('customer')->check()){

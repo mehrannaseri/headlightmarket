@@ -3,7 +3,7 @@
 <head>
     {!! \App\Libraries\Seo::metaTag(get_class($tag), $tag->id, $tag) !!}
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl1')}}">
+    <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">
 </head>
 <body class="mp-plp-page">

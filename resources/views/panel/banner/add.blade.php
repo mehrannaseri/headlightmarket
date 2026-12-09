@@ -64,8 +64,8 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <input type="hidden" name="images" id="images">
-                            <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
+                            <label>عکس بنر</label>
+                            @include('panel.part.media-picker', ['name' => 'images'])
                         </div>
                         <div class="form-group">
                             <label for="exampleInputEmail1">متن alt عکس</label>
@@ -82,7 +82,6 @@
         </div>
     </div>
     </section>
-    @include('panel.part.filelist', ['type' => 'radio'])
 @stop
 <!-- ./wrapper -->
 @section('js')

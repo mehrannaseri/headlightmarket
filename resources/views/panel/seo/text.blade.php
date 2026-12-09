@@ -14,11 +14,8 @@
                     <input type="hidden" name="model" value="{{$type}}">
                     <div class="box-body">
                         <div class="form-group">
-                            <div class="form-group">
-                                <input type="hidden" name="images" id="images" value="{{@$model->seo_text->file_id}}">
-                                <button type="button" data-target="#select_file" data-toggle="modal" class="btn btn-default">انتخاب عکس</button>
-                            </div>
-                            <img src="{{@\App\Libraries\Helper::image(optional($model->seo_text->file)->url)}}" width="70" height="70">
+                            <label>عکس</label>
+                            @include('panel.part.media-picker', ['name' => 'images', 'preset' => [1181, 280], 'selected' => [@$model->seo_text->file_id]])
                         </div>
                         <div class="form-group">
                             <label for="exampleInputEmail1">من بالایی</label>
@@ -39,7 +36,6 @@
         </div>
     </div>
     </section>
-    @include('panel.part.filelist', ['id' => @$model->seo_text->file_id, 'type' => 'radio', 'size' => [1181]])
 @stop
 <!-- ./wrapper -->
 @section('js')

@@ -466,7 +466,7 @@ select:not(.form-control):focus, textarea:not(.form-control):focus {
 }
 .table input.data-sort { width: 80px; text-align: center; }
 /* plain <button> without .btn (e.g. inline save buttons) */
-button:not(.btn):not(.close):not(.sidebar-toggle):not(.navbar-toggle):not([class*="select2"]):not([class*="cke"]):not(.daterangepicker button) {
+button:not(.btn):not(.close):not(.sidebar-toggle):not(.navbar-toggle):not([class*="select2"]):not([class*="cke"]):not([class*="jdp"]):not(.daterangepicker button) {
     font-family: var(--pn-font);
     font-weight: 600;
     font-size: 12px;
@@ -479,7 +479,7 @@ button:not(.btn):not(.close):not(.sidebar-toggle):not(.navbar-toggle):not([class
     cursor: pointer;
     transition: background .15s, color .15s;
 }
-button:not(.btn):not(.close):not(.sidebar-toggle):not(.navbar-toggle):not([class*="select2"]):not([class*="cke"]):hover { background: var(--pn-primary); color: #fff; }
+button:not(.btn):not(.close):not(.sidebar-toggle):not(.navbar-toggle):not([class*="select2"]):not([class*="cke"]):not([class*="jdp"]):hover { background: var(--pn-primary); color: #fff; }
 .table > tbody > tr > th { white-space: normal; }
 .table td[nowrap] { white-space: nowrap; }
 .table td[nowrap] a.btn-sm { margin: 1px; padding: 6px 9px; }

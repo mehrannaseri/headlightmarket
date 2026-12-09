@@ -103,6 +103,7 @@ class Product extends Model
                 'model' => $request->model,
                 'detail' => $request->detail,
                 'quantity' => $request->quantity,
+                'special_offer' => $request->boolean('special_offer'),
             ]);
         }
         catch (\Exception $exception){
@@ -132,13 +133,24 @@ class Product extends Model
 
     public function addImages($images)
     {
-        $i = 0;
-        foreach ($images as $image) {
-            $data[$i]['file_id'] = $image;
-            $i++;
+        $data = [];
+        foreach (array_filter(array_map('intval', (array) $images)) as $image) {
+            $data[] = ['file_id' => $image];
         }
 
-        $this->files()->createMany($data);
+        if ($data)
+            $this->files()->createMany($data);
+    }
+
+    /** Makes the gallery exactly these files, in this order (the first one is the main picture). */
+    public function syncImages(array $fileIds)
+    {
+        $fileIds = array_values(array_unique(array_filter(array_map('intval', $fileIds))));
+        if($this->files()->orderBy('id')->pluck('file_id')->map(function($id){ return (int) $id; })->all() === $fileIds)
+            return;
+        $this->files()->delete();
+        foreach($fileIds as $fileId)
+            $this->files()->create(['file_id' => $fileId]);
     }
 
     public function addDiscount($discount, $expire_at)
@@ -161,6 +173,14 @@ class Product extends Model
         })->pluck('id')->toArray();
     }
 
+    /** The "special offers" of the home page: in stock, and picked in the panel or with a running discount. */
+    public function scopeOnOffer(Builder $builder)
+    {
+        return $builder->where('quantity', '>', 0)->where(function($query){
+            $query->where('special_offer', 1)->orWhereHas('discount');
+        });
+    }
+
     public function scopeFilter(Builder $builder, $filter)
     {
         return (new ProductFilter($filter))->filter($builder);
@@ -177,6 +197,7 @@ class Product extends Model
             'name' => $request->title,
             'model' => $request->model,
             'detail' => $request->detail,
+            'special_offer' => $request->boolean('special_offer'),
         ];
         // stock of a variable product is the sum of its variants (see saveVariants)
         if(! $this->isVariable())
