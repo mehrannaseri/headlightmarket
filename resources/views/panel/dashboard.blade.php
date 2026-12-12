@@ -44,64 +44,7 @@
     <div class="col-xs-12">
         @include('panel.part.pending-orders', ['variant' => 'alert'])
         @include('panel.part.pending-buyer-comments', ['variant' => 'alert'])
-        <div class="clearfix visible-sm-block"></div>
-        <div class="col-md-3 col-sm-6 col-xs-12">
-            <div class="info-box">
-                <span class="info-box-icon bg-green"><i class="ion ion-ios-cart-outline"></i></span>
-                <div class="info-box-content">
-                    <span class="info-box-text">سهم سود شما در ماه {{ $month }}</span>
-                    <span class="info-box-number">{{number_format($portion)}} تومان</span>
-                </div>
-
-            </div>
-
-        </div>
-        @if(auth()->guard('admin')->user()->hasFullAccess())
-            @foreach($admins as $admin)
-                <div class="col-md-3 col-sm-6 col-xs-12">
-                    <div class="info-box">
-                        <span class="info-box-icon bg-green"><i class="ion ion-ios-cart-outline"></i></span>
-                        <div class="info-box-content">
-                            <span class="info-box-text">سهم سود{{$admin->name}} در ماه {{ $month }}</span>
-                            <span class="info-box-number">{{number_format($admin->portion)}} تومان</span>
-                        </div>
-
-                    </div>
-                </div>
-            @endforeach
-        @endif
     </div>
-
-
-    <div class="col-xs-12">
-        <div class="clearfix visible-sm-block"></div>
-        <span>نمودار درآمد ماهانه شما</span>
-        <canvas id="myChart" style="width:100%;max-width:700px"></canvas>
-    </div>
-
-
 
 </div>
-@stop
-<!-- ./wrapper -->
-@section('js')
-<script>
-    const xValues = '<?php echo json_encode($chart['xValues']); ?>';
-    const data = '<?php echo json_encode($chart['data']); ?>';
-
-    new Chart("myChart", {
-        type: "line",
-        data: {
-            labels: JSON.parse(xValues),
-            datasets: [{
-                data: JSON.parse(data),
-                borderColor: "green",
-                fill: false
-            }]
-        },
-        options: {
-            legend: {display: false}
-        }
-    });
-</script>
 @stop

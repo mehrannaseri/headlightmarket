@@ -31,13 +31,22 @@ class PendingOrderNotificationTest extends TestCase
         $this->assertStringContainsString('status=shipping', $alert);
         $this->assertSame(3, substr_count($alert, 'role="alert"'));
         $this->assertCount(1, DB::getQueryLog());
+        // a status with nothing waiting gets no box
         request()->attributes->remove('panel_follow_up_order_counts');
-        DB::table('orders')->whereIn('status', [1, 2, 3])->update(['status' => 4]);
-        $emptyAlerts = view('panel.part.pending-orders')->render();
-        $this->assertSame(3, substr_count($emptyAlerts, 'role="alert"'));
-        $this->assertStringContainsString('0 سفارش در انتظار تأیید', $emptyAlerts);
-        $this->assertStringContainsString('0 سفارش تأییدشده', $emptyAlerts);
-        $this->assertStringContainsString('0 سفارش ارسال‌شده', $emptyAlerts);
+        DB::table('orders')->whereIn('status', [2, 3])->update(['status' => 4]);
+        $somePending = view('panel.part.pending-orders')->render();
+        $this->assertSame(1, substr_count($somePending, 'role="alert"'));
+        $this->assertStringContainsString('2 سفارش در انتظار تأیید', $somePending);
+        $this->assertStringNotContainsString('سفارش تأییدشده', $somePending);
+        $this->assertStringNotContainsString('سفارش ارسال‌شده', $somePending);
+
+        // no orders to follow up: no order text at all
+        request()->attributes->remove('panel_follow_up_order_counts');
+        DB::table('orders')->update(['status' => 4]);
+        $this->assertSame('', trim(view('panel.part.pending-orders')->render()));
+        DB::table('orders')->delete();
+        request()->attributes->remove('panel_follow_up_order_counts');
+        $this->assertSame('', trim(view('panel.part.pending-orders')->render()));
         Schema::drop('orders');
     }
 

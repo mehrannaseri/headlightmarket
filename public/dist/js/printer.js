@@ -1,7 +1,16 @@
-function printAddress(address, customer, notes){
+/*
+ * Shipping labels printed from the orders pages. The page defines `fontUrl`, `url` (for the bulk
+ * print) and `printSender` ({name, address, phone}: the address managed in panel/support/contact).
+ */
 
-    var printDesc = false;
-    Swal.fire({
+// customer data goes into the print window as text, never as markup
+function escapeHtml(value){
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function askPrintDescription(){
+    return Swal.fire({
         title: 'توضیحات مشتری چاپ شود؟',
         showDenyButton: true,
         showCancelButton: false,
@@ -13,18 +22,15 @@ function printAddress(address, customer, notes){
             confirmButton: 'order-2',
             denyButton: 'order-3',
         },
-    }).then((result) => {
-        if (result.isConfirmed) {
-            printDesc = true;
-        } else if (result.isDenied) {
-        }
+    }).then(function(result){ return result.isConfirmed; });
+}
 
-        var myFont = new FontFace('iranSansMedium', fontUrl);
-
-        var mywindow = window.open('', 'my div', 'height=800,width=600');
-        mywindow.document.fonts.add(myFont);
-        mywindow.document.write('<html lang="fa"><head>');
-        mywindow.document.write(`<style type="text/css" media="print">
+function openLabelWindow(){
+    var myFont = new FontFace('iranSansMedium', fontUrl);
+    var mywindow = window.open('', 'my div', 'height=800,width=600');
+    mywindow.document.fonts.add(myFont);
+    mywindow.document.write('<html lang="fa"><head>');
+    mywindow.document.write(`<style type="text/css" media="print">
 
             @page {
                     size: auto;   /* auto is the initial value */
@@ -60,38 +66,55 @@ function printAddress(address, customer, notes){
                 height: auto;
             }
     </style>`);
-        mywindow.document.write('</head><body >');
-        mywindow.document.write('<div class="main right">');
+    mywindow.document.write('</head><body >');
+    return mywindow;
+}
 
-        mywindow.document.write('<div style="width: 50%">');
-        mywindow.document.write('<div><b class="header">نشانی فرستنده :</b></div><br>');
-        mywindow.document.write('<div class="addressInfo">');
-        mywindow.document.write('<div>سنندج خ فردوسی پاساژ آشنا طبقه پایین </div>');
-        mywindow.document.write('<div>فروشگاه موبوپلاس</div>');
-        mywindow.document.write('<div> شماره تماس : 09027351490</div>');
-        mywindow.document.write('</div>');
-        mywindow.document.write('</div>');
+function labelHtml(address, customer, notes, printDesc){
+    var sender = window.printSender || {};
+    customer = customer || {};
+    notes = notes || {};
 
-        mywindow.document.write('<div style="width: 50%; height: auto">');
-        mywindow.document.write('<div><b class="header">نشانی گیرنده :</b></div><br>');
-        mywindow.document.write('<div class="addressInfo">');
-        mywindow.document.write(`<div>استان `+address.city.province.title+`- `+address.city.title+` - `+address.detail+`</div>`);
-        mywindow.document.write(`<div>کد پستی: `+address.zip_code+`</div>`);
-        mywindow.document.write('<div> شماره تماس : '+customer.mobile+'</div>');
-        mywindow.document.write('<div> '+customer.name+'</div>');
-        if (printDesc === true && notes.description){
-            mywindow.document.write('<div>توضیحات گیرنده: '+notes.description+' </div>');
-        }
+    var html = '<div class="main right">';
 
-        mywindow.document.write('</div>');
-        mywindow.document.write('</div>');
+    html += '<div style="width: 50%">';
+    html += '<div><b class="header">نشانی فرستنده :</b></div><br>';
+    html += '<div class="addressInfo">';
+    if (sender.address)
+        html += '<div>' + escapeHtml(sender.address) + '</div>';
+    html += '<div>' + escapeHtml(sender.name) + '</div>';
+    if (sender.phone)
+        html += '<div> شماره تماس : ' + escapeHtml(sender.phone) + '</div>';
+    html += '</div>';
+    html += '</div>';
 
-        mywindow.document.write('</div>');
-        mywindow.document.write('</body></html>');
+    html += '<div style="width: 50%; height: auto">';
+    html += '<div><b class="header">نشانی گیرنده :</b></div><br>';
+    html += '<div class="addressInfo">';
+    html += '<div>استان ' + escapeHtml(address.city.province.title) + '- ' + escapeHtml(address.city.title) + ' - ' + escapeHtml(address.detail) + '</div>';
+    html += '<div>کد پستی: ' + escapeHtml(address.zip_code) + '</div>';
+    html += '<div> شماره تماس : ' + escapeHtml(customer.mobile) + '</div>';
+    html += '<div> ' + escapeHtml(customer.name) + '</div>';
+    if (printDesc === true && notes.description)
+        html += '<div>توضیحات گیرنده: ' + escapeHtml(notes.description) + ' </div>';
+    html += '</div>';
+    html += '</div>';
 
-        mywindow.print();
-        mywindow.close();
-    })
+    return html + '</div>';
+}
+
+function printLabels(window_){
+    window_.document.write('</body></html>');
+    window_.print();
+    window_.close();
+}
+
+function printAddress(address, customer, notes){
+    askPrintDescription().then(function(printDesc){
+        var mywindow = openLabelWindow();
+        mywindow.document.write(labelHtml(address, customer, notes, printDesc));
+        printLabels(mywindow);
+    });
 }
 
 function printAllAccepted(){
@@ -102,105 +125,15 @@ function printAllAccepted(){
         },
         type : 'GET',
         success: function(success){
-
-            var printDesc = false;
-            Swal.fire({
-                title: 'توضیحات مشتری چاپ شود؟',
-                showDenyButton: true,
-                showCancelButton: false,
-                confirmButtonText: 'بله',
-                denyButtonText: 'خیر',
-                customClass: {
-                    actions: 'my-actions',
-                    cancelButton: 'order-1 right-gap',
-                    confirmButton: 'order-2',
-                    denyButton: 'order-3',
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    printDesc = true;
-                } else if (result.isDenied) {
-                }
-
-                var myFont = new FontFace('iranSansMedium', fontUrl);
-
-                var mywindow = window.open('', 'my div', 'height=800,width=600');
-                mywindow.document.fonts.add(myFont);
-                mywindow.document.write('<html lang="fa"><head>');
-                mywindow.document.write(`<style type="text/css" media="print">
-
-                    @page {
-                            size: auto;   /* auto is the initial value */
-                            margin: 0;  /* this affects the margin in the printer settings */
-                        }
-
-                    body{
-                        color: black;
-                        font-family: iranSansMedium, Arial, sans-serif;
-                        box-sizing: border-box;
-                    }
-
-                    .header{
-                        font-size: 25px;
-                    }
-                    .right{
-                        direction: rtl;
-                        text-align: right;
-                        float: right;
-                    }
-                    .main{
-                        margin: 20px 20px;
-                        font-family: iranSansMedium, Arial, sans-serif;
-                        display: flex;
-                        width: 100%;
-                    }
-                    .addressInfo{
-                        margin-right: 35px;
-                        margin-left: 10px;
-                        line-height: 2rem;
-                        font-size: 20px;
-                        word-wrap: break-word;
-                        height: auto;
-                    }
-                </style>`);
-                mywindow.document.write('</head><body >');
-                success.data.forEach(order => {
-                    mywindow.document.write('<div class="main right">');
-
-                    mywindow.document.write('<div style="width: 50%">');
-                    mywindow.document.write('<div><b class="header">نشانی فرستنده :</b></div><br>');
-                    mywindow.document.write('<div class="addressInfo">');
-                    mywindow.document.write('<div>سنندج - بلوار مرزبان - شهرک بعثت</div>');
-                    mywindow.document.write('<div>فروشگاه لوازم جانبی بانه‌سرا</div>');
-                    mywindow.document.write('<div> شماره تماس : 09939631742</div>');
-                    mywindow.document.write('</div>');
-                    mywindow.document.write('</div>');
-
-                    mywindow.document.write('<div style="width: 50%">');
-                    mywindow.document.write('<div><b class="header">نشانی گیرنده :</b></div><br>');
-                    mywindow.document.write('<div class="addressInfo">');
-                    mywindow.document.write(`<div>استان `+order.address.city.province.title+`- `+order.address.city.title+` - `+order.address.detail+`</div>`);
-                    mywindow.document.write(`<div>کد پستی: `+order.address.zip_code+`</div>`);
-                    mywindow.document.write('<div> شماره تماس : '+order.customer.mobile+'</div>');
-                    mywindow.document.write('<div> '+order.customer.name+'</div>');
-                    if (printDesc === true && order.notes.description){
-                        mywindow.document.write('<div>توضیحات گیرنده: '+order.notes.description+' </div>');
-                    }
-                    mywindow.document.write('</div>');
-                    mywindow.document.write('</div>');
-
-                    mywindow.document.write('</div>');
+            askPrintDescription().then(function(printDesc){
+                var mywindow = openLabelWindow();
+                success.data.forEach(function(order){
+                    mywindow.document.write(labelHtml(order.address, order.customer, order.notes, printDesc));
                 });
-                mywindow.document.write('</body></html>');
-
-                mywindow.print();
-                mywindow.close();
-            })
-
+                printLabels(mywindow);
+            });
         },
         error: function(result){
         }
     });
-
-
 }

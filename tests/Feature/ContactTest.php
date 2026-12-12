@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\RedirectMiddleware;
 use App\Libraries\Helper;
 use App\Models\Admin;
+use App\Models\Contact;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +44,8 @@ class ContactTest extends TestCase
         ]);
         require_once base_path('database/migrations/2026_12_12_200000_remove_site_from_contact_table.php');
         (new \RemoveSiteFromContactTable())->up();
+        require_once base_path('database/migrations/2026_12_12_400000_add_sender_phone_to_contact_table.php');
+        (new \AddSenderPhoneToContactTable())->up();
 
         $admin = new Admin(['name' => 'مدیر']);
         $admin->id = 1;
@@ -72,5 +75,27 @@ class ContactTest extends TestCase
         DB::table('contact')->delete();
         $this->post('/panel/support/contact/save', ['address' => 'آدرس اول'])->assertSessionHas('success');
         $this->assertSame(['آدرس اول'], DB::table('contact')->pluck('address')->all());
+    }
+
+    public function test_shipping_label_sender_comes_from_the_panel_address()
+    {
+        config(['setting.brand.name' => 'هدلایت مارکت سنندج']);
+        $this->post('/panel/support/contact/save', ['address' => 'سنندج، خیابان فردوسی', 'tel' => '08733334444,0912', 'sender_phone' => ' 09180000000 '])
+            ->assertSessionHas('success');
+        $this->assertSame(['name' => 'فروشگاه هدلایت مارکت سنندج', 'address' => 'سنندج، خیابان فردوسی', 'phone' => '09180000000'],
+            Contact::shippingSender());
+
+        // without a sender phone the store's first number is printed
+        $this->post('/panel/support/contact/save', ['address' => 'سنندج', 'tel' => '08733334444,0912', 'sender_phone' => '']);
+        $this->assertNull(DB::table('contact')->value('sender_phone'));
+        $this->assertSame('08733334444', Contact::shippingSender()['phone']);
+
+        $this->get('/panel/support/contact')->assertOk()->assertSee('شماره تماس فرستنده');
+    }
+
+    public function test_sender_without_any_address_saved_yet()
+    {
+        DB::table('contact')->delete();
+        $this->assertSame(['address' => null, 'phone' => null], array_intersect_key(Contact::shippingSender(), ['address' => 0, 'phone' => 0]));
     }
 }

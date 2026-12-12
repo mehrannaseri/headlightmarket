@@ -28,6 +28,11 @@
                             <p class="help-block">چند شماره را با کاما (,) از هم جدا کنید.</p>
                         </div>
                         <div class="form-group">
+                            <label for="sender_phone">شماره تماس فرستنده</label>
+                            <input type="text" name="sender_phone" id="sender_phone" value="{{@$contact->sender_phone}}" class="form-control" maxlength="30" dir="ltr" style="text-align: right">
+                            <p class="help-block">روی برچسب مرسوله (چاپ آدرس سفارش ها) کنار آدرس بالا چاپ می شود. خالی بماند اولین شماره تماس بالا استفاده می شود.</p>
+                        </div>
+                        <div class="form-group">
                             <label for="exampleInputEmail1">پاسخگویی</label>
                             <input type="text" name="up_time" value="{{@$contact->up_time}}" class="form-control" id="exampleInputEmail1" placeholder="">
                         </div>

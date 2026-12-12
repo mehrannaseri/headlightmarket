@@ -105,8 +105,10 @@
     <script>
         var url = '{{asset("/panel/orders/")}}';
         var fontUrl = 'url({{asset('/css/fonts/IRANSansWebMedium.ttf')}})';
+        // sender block of the shipping labels: the address managed in panel/support/contact
+        var printSender = @json(\App\Models\Contact::shippingSender());
     </script>
-    <script type="text/javascript" src="{{asset('dist/js/printer.js')}}"></script>
+    <script type="text/javascript" src="{{asset('dist/js/printer.js?v=2')}}"></script>
 <script>
 </script>
 @stop

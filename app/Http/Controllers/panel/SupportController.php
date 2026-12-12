@@ -96,6 +96,7 @@ class SupportController extends Controller
         $contact = Contact::current() ?: new Contact();
         $contact->address = $request->address;
         $contact->tel = $tel;
+        $contact->sender_phone = trim((string) $request->sender_phone) ?: null;
         $contact->email = $request->email;
         $contact->up_time = $request->up_time;
         $contact->save();

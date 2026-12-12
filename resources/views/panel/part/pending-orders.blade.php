@@ -10,12 +10,16 @@
             'shipping' => ['info', 'ارسال‌شده', 'تحویل سفارش‌ها را پیگیری کنید و پس از اطمینان از تحویل، وضعیت را تکمیل‌شده قرار دهید.'],
         ];
     @endphp
+    {{-- only statuses that actually have orders waiting --}}
     @foreach(\App\Enums\OrderStatus::followUpStatuses() as $key => $status)
+        @php $count = $followUpOrderCounts[$status->value] ?? 0; @endphp
+        @if($count > 0)
             <div class="alert alert-{{ $reminders[$key][0] }} order-reminder" role="alert">
                 <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-                <strong>{{ number_format($followUpOrderCounts[$status->value] ?? 0) }} سفارش {{ $reminders[$key][1] }} دارید.</strong>
-                <p>{{ ($followUpOrderCounts[$status->value] ?? 0) > 0 ? $reminders[$key][2] : 'در حال حاضر سفارشی در این وضعیت نیاز به پیگیری ندارد.' }}</p>
+                <strong>{{ number_format($count) }} سفارش {{ $reminders[$key][1] }} دارید.</strong>
+                <p>{{ $reminders[$key][2] }}</p>
                 <a class="order-reminder__link" href="{{ url('panel/orders?status='.$key) }}">مشاهده و پیگیری سفارش‌ها</a>
             </div>
+        @endif
     @endforeach
 @endif
