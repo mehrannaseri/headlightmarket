@@ -4,17 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/** The store's address, email, phone numbers and opening hours: a single row. */
 class Contact extends Model
 {
-    const SITES = [
-        'moboplus' => 'موبوپلاس',
-        'mobile51' => 'موبایل ۵۱',
-    ];
-
     protected $table = 'contact';
 
-    public static function forSite($site = 'moboplus')
+    public static function current()
     {
-        return self::where('site', $site)->first();
+        return self::orderBy('id')->first();
     }
 }

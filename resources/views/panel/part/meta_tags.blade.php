@@ -21,11 +21,11 @@
         <p class="help-block">فاصله ها به خط تیره تبدیل می شوند و دو {{$seoDefaults['label']}} نمی توانند پیوند یکسان داشته باشند.</p>
     </div>
     <div class="form-group">
-        <label for="seo_title">متا عنوان (title) <span class="seo-count pull-left text-muted" data-for="seo_title" data-max="60"></span></label>
+        <label for="seo_title" style="display: block">متا عنوان (title) <span class="seo-count pull-left text-muted" style="font-weight: normal" data-for="seo_title" data-max="60"></span></label>
         <input type="text" id="seo_title" name="meta_title" class="form-control" maxlength="191" value="{{old('meta_title', optional($seoMeta)->title)}}" placeholder="{{$seoDefaults['title']}}">
     </div>
     <div class="form-group">
-        <label for="seo_description">متا توضیح (description) <span class="seo-count pull-left text-muted" data-for="seo_description" data-max="160"></span></label>
+        <label for="seo_description" style="display: block">متا توضیح (description) <span class="seo-count pull-left text-muted" style="font-weight: normal" data-for="seo_description" data-max="160"></span></label>
         <textarea id="seo_description" name="description" class="form-control" rows="3" maxlength="1000" placeholder="{{$seoDefaults['description']}}">{{old('description', optional($seoMeta)->description)}}</textarea>
     </div>
     <div class="form-group">

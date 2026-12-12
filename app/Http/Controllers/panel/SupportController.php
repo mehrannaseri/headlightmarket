@@ -82,24 +82,18 @@ class SupportController extends Controller
         return redirect('panel/support')->with('success', 'تغییرات انجام شد');
     }
 
-    public function contact(Request $request)
+    public function contact()
     {
-        $site = array_key_exists($request->site, Contact::SITES) ? $request->site : 'moboplus';
-        $contact = Contact::forSite($site);
-        return view('panel.support.contact', compact('contact', 'site'));
+        $contact = Contact::current();
+        return view('panel.support.contact', compact('contact'));
     }
 
     public function SaveContact(Request $request)
     {
-        $request->validate(['site' => 'required|in:'.implode(',', array_keys(Contact::SITES))]);
         $tel = null;
         if($request->has('tel') and $request->tel != '')
             $tel = json_encode(explode(',', $request->tel));
-        $contact = Contact::forSite($request->site);
-        if( ! $contact){
-            $contact = new Contact();
-            $contact->site = $request->site;
-        }
+        $contact = Contact::current() ?: new Contact();
         $contact->address = $request->address;
         $contact->tel = $tel;
         $contact->email = $request->email;

@@ -138,7 +138,7 @@ class Helper
     {
         $contact = unserialize(cache()->get('contact'));
         if(! $contact){
-            $contact = Contact::forSite('moboplus');
+            $contact = Contact::current();
             cache()->set('contact', serialize($contact));
         }
         $result = cache()->get('result_contact');

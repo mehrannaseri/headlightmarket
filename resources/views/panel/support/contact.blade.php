@@ -8,19 +8,11 @@
         <div class="row">
         <div class="col-md-12">
             <div class="box">
-                <div class="box-header">
-                    <div class="form-group">
-                        <label for="contact_site">آدرس برای سایت</label>
-                        <select id="contact_site" class="form-control" onchange="location.href='{{asset('panel/support/contact')}}?site='+this.value">
-                            @foreach(\App\Models\Contact::SITES as $key => $title)
-                                <option value="{{$key}}" {{$site === $key ? 'selected' : ''}}>{{$title}}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                <div class="box-header with-border">
+                    <h3 class="box-title">آدرس و راه های تماس فروشگاه</h3>
                 </div>
                 <form action="{{asset('panel/support/contact/save')}}" role="form" method="post" enctype="multipart/form-data">
                     {{csrf_field()}}
-                    <input type="hidden" name="site" value="{{$site}}">
                     <div class="box-body">
                         <div class="form-group">
                             <label for="exampleInputEmail1">آدرس</label>
@@ -33,6 +25,7 @@
                         <div class="form-group">
                             <label for="exampleInputEmail1">شماره های تماس</label>
                             <input type="text" name="tel" value="{{isset($contact->tel) ? @implode(',', json_decode(@$contact->tel)) : ''}}" class="form-control" id="exampleInputEmail1" placeholder="">
+                            <p class="help-block">چند شماره را با کاما (,) از هم جدا کنید.</p>
                         </div>
                         <div class="form-group">
                             <label for="exampleInputEmail1">پاسخگویی</label>

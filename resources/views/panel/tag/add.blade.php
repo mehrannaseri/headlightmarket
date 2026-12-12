@@ -5,30 +5,10 @@
 
 @section('content')
     <section class="content">
-        <div class="row">
-        <div class="col-md-12">
-            <div class="box">
-                <form action="{{asset('panel/tags/new')}}" role="form" method="post" enctype="multipart/form-data">
-                    {{csrf_field()}}
-                    <div class="box-body">
-                        <div class="form-group">
-                            <label for="exampleInputEmail1">عنوان</label>
-                            <input type="text" name="title" value="{{old('title')}}" class="form-control" id="exampleInputEmail1" placeholder="">
-                        </div>
-                        @include('panel.part.meta_tags', ['type' => App\Models\Tag::class])
-                    </div>
-                    <!-- /.box-body -->
-
-                    <div class="box-footer">
-                        <button type="submit" class="btn btn-primary">ارسال</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+        <form action="{{asset('panel/tags/new')}}" role="form" method="post" enctype="multipart/form-data">
+            {{csrf_field()}}
+            @include('panel.tag.form')
+        </form>
     </section>
 @stop
-<!-- ./wrapper -->
-@section('js')
 
-@stop
