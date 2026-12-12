@@ -215,7 +215,9 @@ a:hover .hl-logo__mark { transform: rotate(-6deg) scale(1.04); }
     border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
 .mp-topbar__msg { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.mp-topbar__msg > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the store line is always shown whole: one row on desktop, wrapping on phones (see the 767px block) */
+.mp-topbar__msg > span:last-child { color: rgba(255, 255, 255, .9); font-size: 13px; line-height: 1.7; white-space: nowrap; }
+.mp-topbar__msg strong { color: var(--mp-accent); font-weight: 700; }
 /* a small amber LED that blinks like a turn signal */
 .mp-topbar__led {
     flex: 0 0 8px;
@@ -227,10 +229,6 @@ a:hover .hl-logo__mark { transform: rotate(-6deg) scale(1.04); }
 }
 @keyframes hlBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
 @keyframes hlBreath { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.mp-topbar__links { display: flex; gap: 20px; }
-.mp-topbar__links a { color: rgba(255, 255, 255, .65); }
-.mp-topbar__links a:hover { color: #fff !important; }
-.mp-topbar__links i { margin-left: 6px; color: var(--mp-accent); }
 
 /* ---------- Header (carbon) ---------- */
 .mp-header {
@@ -1422,6 +1420,7 @@ html body .breadcrumb > li > a:hover { color: var(--mp-text); }
 @media (max-width: 767px) {
     :root { --mp-gutter: 14px; }
     .mp-topbar { padding-top: 7px; padding-bottom: 7px; font-size: 11px; }
+    .mp-topbar__msg > span:last-child { font-size: 11.5px; white-space: normal; }
     .mp-header__bar {
         flex-wrap: wrap;
         gap: 10px;

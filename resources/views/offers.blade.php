@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>پیشنهادهای ویژه و تخفیف‌ها | {{config('setting.brand.name')}}</title>
-    <meta name="description" content="تخفیف‌های ویژه‌ی چراغ جلو، چراغ عقب، کاسه چراغ و لامپ‌های LED و زنون در فروشگاه {{config('setting.brand.name')}}.">
+    {!! \App\Libraries\Seo::page('Offers') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
 </head>

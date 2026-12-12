@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Libraries\Helper;
+use App\Libraries\Seo;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Product;
@@ -51,15 +52,22 @@ class SiteMapGenerator extends Command
 
         $sitemap = Sitemap::create();
 
-        $sitemap->add(Url::create('/')
-            ->setLastModificationDate(Carbon::yesterday())
-            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-            ->setPriority(1));
-
-        $sitemap->add(Url::create('/blog')
-            ->setLastModificationDate(Carbon::yesterday())
-            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-            ->setPriority(0.5));
+        // pages without a model, as far as they are indexable (panel/setting)
+        foreach (Seo::indexablePages() as $path){
+            $sitemap->add(Url::create($path)
+                ->setLastModificationDate(Carbon::yesterday())
+                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+                ->setPriority($path === '/' ? 1 : 0.5));
+        }
+        // noindex pages stay out of the sitemap
+        $add = function ($model, $priority) use ($sitemap){
+            if (! $model->isIndexable() || ! ($url = Helper::link($model)))
+                return;
+            $sitemap->add(Url::create($url)
+                ->setLastModificationDate(Carbon::yesterday())
+                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+                ->setPriority($priority));
+        };
 
         foreach ($categories as $item){
 
@@ -71,33 +79,21 @@ class SiteMapGenerator extends Command
 
             $product_ids = array_merge($product_ids, $product);
 
-            $sitemap->add(Url::create(Helper::link($item))
-                ->setLastModificationDate(Carbon::yesterday())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority(0.8));
+            $add($item, 0.8);
 
             foreach ($item->child as $child){
-                $sitemap->add(Url::create(Helper::link($child))
-                    ->setLastModificationDate(Carbon::yesterday())
-                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                    ->setPriority(0.8));
+                $add($child, 0.8);
             }
         }
 
         $products = Product::with('metaTag')->whereIn('id', $product_ids)->orderByDesc('created_at')->get();
 
         foreach ($products as $item){
-            $sitemap->add(Url::create(Helper::link($item))
-                ->setLastModificationDate(Carbon::yesterday())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority(1));
+            $add($item, 1);
         }
 
         foreach ($blogs as $item){
-            $sitemap->add(Url::create(Helper::link($item))
-                ->setLastModificationDate(Carbon::yesterday())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority(0.8));
+            $add($item, 0.8);
         }
 
 

@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>فروشگاه {{$products->currentPage() > 1 ? '- صفحه '.$products->currentPage().' ' : ''}}| {{config('setting.brand.name')}}</title>
-    <meta name="description" content="خرید انواع چراغ و قطعات روشنایی خودرو از فروشگاه {{config('setting.brand.name')}}؛ با فیلتر بر اساس خودرو، دسته‌بندی و قیمت، ضمانت اصالت کالا و ارسال سریع.">
     {{-- filtered lists are endless variations of this one page --}}
-    @if($activeFilters->isNotEmpty())
-        <meta name="robots" content="noindex, follow">
-    @endif
-    <link rel="canonical" href="{{$products->currentPage() > 1 && $activeFilters->isEmpty() ? $products->url($products->currentPage()) : route('shop')}}">
+    {!! \App\Libraries\Seo::page('Shop', [], [
+        'canonical' => $products->currentPage() > 1 && $activeFilters->isEmpty() ? $products->url($products->currentPage()) : route('shop'),
+        'noindex' => $activeFilters->isNotEmpty(),
+    ]) !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     <link rel="stylesheet" href="{{asset('css/shop-2026.css?v=1')}}">

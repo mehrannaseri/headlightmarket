@@ -19,7 +19,7 @@
                             <label>عکس مقاله</label>
                             @include('panel.part.media-picker', ['name' => 'images'])
                         </div>
-                        @include('panel.part.meta_tags')
+                        @include('panel.part.meta_tags', ['type' => App\Models\Blog::class])
                         <div class="form-group">
                             <label for="exampleInputEmail1">متن مقاله</label>
                             <textarea id="editor1" name="detail" cols="40">{{old('detail')}}</textarea>

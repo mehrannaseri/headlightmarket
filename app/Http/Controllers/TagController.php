@@ -21,10 +21,10 @@ class TagController extends Controller
         else{
             $tag = Tag::where('title', str_replace('-', ' ', $title))->first();
         }
-        if($tag->metaTag !== NULL AND $tag->metaTag->flag != NULL AND $title != $tag->metaTag->flag)
-            return redirect(Helper::link($tag), 301);
         if(! $tag)
             return abort(404);
+        if($tag->metaTag !== NULL AND $tag->metaTag->flag != NULL AND $title != $tag->metaTag->flag)
+            return redirect(Helper::link($tag), 301);
         $products = Product::with('file', 'tags')->whereHas('tags', function($query) use ($tag){
             $query->where('tag_id', $tag->id);
         })->orderByDesc('created_at')->paginate(12);

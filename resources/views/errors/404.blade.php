@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8">
+    {!! \App\Libraries\Seo::page('NotFound') !!}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>یافت نشد | {{config('setting.brand.name')}}</title>
-    <link rel="canonical" href="{{url()->current()}}">
-    <meta name="robots" content="noindex, nofollow">
     @include('part.head')
 </head>
 <body class="mp-404-page">

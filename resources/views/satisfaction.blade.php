@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {!! \App\Libraries\Seo::metaTag('Home') !!}
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Satisfaction') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/satisfaction-2026.css?v=hl1')}}">
 </head>

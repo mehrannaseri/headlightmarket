@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>ورود | ثبت‌نام - {{config('setting.brand.name')}}</title>
-    <meta charset="utf-8">
-    <meta name="description" content="ورود به حساب کاربری {{config('setting.brand.name')}}، فروشگاه تخصصی چراغ، کاسه چراغ و لامپ خودرو." />
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Login') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/auth-2026.css?v=hl1')}}">
 </head>

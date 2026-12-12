@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>پیگیری سفارش - {{config('setting.brand.name')}}</title>
-    <meta charset="utf-8">
-    <meta name="description" content="پیگیری آنلاین وضعیت سفارش‌های خریداران از فروشگاه {{config('setting.brand.name')}}. جهت اطلاع از روند ارسال و کد رهگیری پستی، اطلاعات سفارش خود را وارد کنید." />
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Tracking') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl4')}}">
 </head>

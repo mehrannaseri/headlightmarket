@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>{{$title}} | {{config('setting.brand.name')}}</title>
-    <meta name="description" content="خرید {{$title}} با ضمانت اصالت کالا و ارسال سریع از فروشگاه {{config('setting.brand.name')}}.">
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Finder', ['title' => $title]) !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
 </head>

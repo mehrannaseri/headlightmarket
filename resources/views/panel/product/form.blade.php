@@ -70,11 +70,10 @@
                 <div class="box-tools pull-left"><button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button></div>
             </div>
             <div class="box-body">
-                @php($flagHint = 'خالی بگذارید تا از روی عنوان ساخته شود.')
                 @if($editing)
-                    @include('panel.part.meta_tags', ['data' => $product, 'flag_hint' => $flagHint])
+                    @include('panel.part.meta_tags', ['data' => $product, 'heading' => false])
                 @else
-                    @include('panel.part.meta_tags', ['flag_hint' => $flagHint])
+                    @include('panel.part.meta_tags', ['type' => App\Models\Product::class, 'heading' => false])
                 @endif
             </div>
         </div>

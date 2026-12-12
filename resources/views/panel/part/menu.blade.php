@@ -100,7 +100,7 @@
                                 <li><a href="{{asset('panel/redirects/add')}}"><i class="fa fa-circle-o"></i>افزودن </a></li>
                             </ul>
                         </li>
-                        <li><a href="{{asset('panel/setting')}}"><i class="fa fa-circle-o"></i>تنظیمات سئو صفحه اصلی</a></li>
+                        <li><a href="{{asset('panel/setting')}}"><i class="fa fa-file-text-o"></i>سئو صفحه اصلی و صفحات ثابت</a></li>
                         <li><a href="{{asset('panel/setting/sitemap')}}"><i class="fa fa-sitemap"></i>نقشه سایت</a></li>
                     </ul>
                 </li>

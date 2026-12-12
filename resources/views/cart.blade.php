@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {!! \App\Libraries\Seo::metaTag('Cart') !!}
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Cart') !!}
     @include('part.head')
     <link rel="stylesheet preload" as="style" href="{{asset('css/cart-progress.css')}}">
 </head>

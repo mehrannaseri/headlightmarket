@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {!! \App\Libraries\Seo::metaTag('Blog') !!}
-    <meta charset="utf-8">
+    {!! \App\Libraries\Seo::page('Blog') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
     <link rel="stylesheet" href="{{asset('css/blog-2026.css?v=hl1')}}">

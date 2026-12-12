@@ -274,8 +274,9 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
     });
 
     Route::group(['prefix' => 'setting', 'middleware' => 'auth:admin'], function(){
-        Route::get('/', 'SeoController@home');
-        Route::post('/home', 'SeoController@addHome');
+        Route::get('/', 'SeoController@pages');
+        Route::get('/page/{key}', 'SeoController@editPage');
+        Route::post('/page/{key}', 'SeoController@savePage');
         Route::get('/sitemap', 'SeoController@sitemap');
         Route::post('/sitemap', 'SeoController@addSitemap');
     });

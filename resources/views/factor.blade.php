@@ -2,11 +2,7 @@
     <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>نتیجه پرداخت - {{config('setting.brand.name')}}</title>
-    <meta charset="utf-8">
-    <meta name="description"
-          content="{{config('setting.brand.name')}}، فروشگاه تخصصی چراغ، کاسه چراغ و لامپ خودرو."/>
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Factor') !!}
     @include('part.head')
     <link rel="stylesheet preload" as="style" href="{{asset('css/cart-progress.css')}}">
 </head>

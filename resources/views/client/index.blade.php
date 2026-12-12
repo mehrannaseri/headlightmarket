@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <title>ناحیه کاربری مشتریان {{config('setting.brand.name')}}</title>
-  <meta charset="utf-8">
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Client') !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl4')}}">
     <link rel="stylesheet" href="{{asset('css/profile-2026.css?v=hl1')}}">

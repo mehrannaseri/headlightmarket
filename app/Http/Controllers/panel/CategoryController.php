@@ -11,8 +11,6 @@ use App\Models\FileModel;
 use App\Models\SeoText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
@@ -48,12 +46,8 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required',
-        ]);
-        if($validator->fails()) {
-            return back()->withErrors($validator);
-        }
+        $request->merge(['flag' => Category::normalizeFlag($request->flag)]);
+        $this->validate($request, ['title' => 'required'] + Category::seoRules(), ['title.required' => 'عنوان دسته را وارد کنید'] + Category::seoMessages());
 
         $cat = Category::withTrashed()->find($request->parent);
 
@@ -64,7 +58,7 @@ class CategoryController extends Controller
             'parent_id' => $request->parent,
             'coding' => $coding
         ]);
-        $category->addMetaTag($request);
+        $category->saveMetaTag($request);
         if($request->filled('images') and $request->has('images')){
             $category->file()->create(['file_id' => $request->images]);
         }
@@ -95,12 +89,9 @@ class CategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'title' => 'required'
-        ]);
-        if($validator->fails())
-            throw new ValidationException($validator);
-        $category = Category::with('file')->find($id);
+        $category = Category::with('file', 'metaTag')->findOrFail($id);
+        $request->merge(['flag' => Category::normalizeFlag($request->flag)]);
+        $this->validate($request, ['title' => 'required'] + Category::seoRules($category), ['title.required' => 'عنوان دسته را وارد کنید'] + Category::seoMessages());
         if($request->filled('images') and $request->has('images')){
             if(is_null($category->image)){
                 FileModel::create([
@@ -137,12 +128,7 @@ class CategoryController extends Controller
             'parent_id' => $parent,
             'coding' => $coding
         ]);
-        if($category->metaTag){
-            $category->editMetaTag($request);
-        }
-        else{
-            $category->addMetaTag($request);
-        }
+        $category->saveMetaTag($request);
         cache()->forget('menu_cached');
 
         return back()->with('success', 'ویرایش شد');

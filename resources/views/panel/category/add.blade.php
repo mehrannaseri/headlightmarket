@@ -24,7 +24,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        @include('panel.part.meta_tags')
+                        @include('panel.part.meta_tags', ['type' => App\Models\Category::class])
                         <div class="form-group">
                             <label>عکس دسته بندی</label>
                             @include('panel.part.media-picker', ['name' => 'images'])

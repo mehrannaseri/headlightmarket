@@ -77,15 +77,15 @@ class TagController extends Controller
 
     public function saveNew(Request $request)
     {
+        $request->merge(['flag' => Tag::normalizeFlag($request->flag)]);
         $this->validate($request, [
             'title' => 'required|unique:tags'
-        ],[
+        ] + Tag::seoRules(), [
             'title.required' => 'عنوان تگ را وارد کنید',
             'title.unique' => 'عنوان تگ تکراری است'
-        ]);
+        ] + Tag::seoMessages());
         $tag = Tag::add($request);
-        if($request->meta_title != '' OR $request->flag != '' OR $request->description != '' OR $request->canonical != '')
-            $tag->addMetaTag($request);
+        $tag->saveMetaTag($request);
         return redirect('panel/tags')->with('sccess', 'تگ جدید اضافه شد');
     }
 
@@ -99,20 +99,18 @@ class TagController extends Controller
 
     public function update(Request $request, $id)
     {
-        $this->validate($request, [
-            'title' => 'required|unique:tags,title,'.$id
-        ],[
-            'title.required' => 'عنوان تگ را وارد کنید',
-            'title.unique' => 'عنوان تگ تکراری است'
-        ]);
         $tag = Tag::with('metaTag')->find($id);
         if(! $tag)
             return back()->with('danger', 'خطای داخلی');
+        $request->merge(['flag' => Tag::normalizeFlag($request->flag)]);
+        $this->validate($request, [
+            'title' => 'required|unique:tags,title,'.$id
+        ] + Tag::seoRules($tag), [
+            'title.required' => 'عنوان تگ را وارد کنید',
+            'title.unique' => 'عنوان تگ تکراری است'
+        ] + Tag::seoMessages());
         $tag->edit($request);
-        if($tag->metaTag)
-            $tag->editMetaTag($request);
-        else
-            $tag->addMetaTag($request);
+        $tag->saveMetaTag($request);
         return back()->with('success', 'ویرایش شد');
 
     }

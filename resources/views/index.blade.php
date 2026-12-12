@@ -2,7 +2,7 @@
     <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {!! \App\Libraries\Seo::metaTag('Home') !!}
+    {!! \App\Libraries\Seo::page('Home') !!}
     {!! \App\Libraries\SchemaGenerator::organization() !!}
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org',

@@ -10,7 +10,6 @@ use App\Models\CarBrand;
 use App\Models\Category;
 use App\Models\FileModel;
 use App\Models\Label;
-use App\Models\MetaTag;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Tag;
@@ -107,7 +106,7 @@ class ProductController extends Controller
         // a product priced per combination gets its prices and stock on the attributes page
         if($request->boolean('variable'))
             $request->merge(['quantity' => 0, 'price' => null]);
-        $request->merge(['flag' => $this->typedFlag($request)]);
+        $request->merge(['flag' => Product::normalizeFlag($request->flag)]);
 
         $this->validate($request, array_merge([
             'title' => 'required',
@@ -118,18 +117,14 @@ class ProductController extends Controller
             'images' => 'required',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
-            'flag' => ['nullable', 'max:255', $this->uniqueFlag()],
-        ], $this->pricingRules($request->boolean('variable') ? 'nullable' : 'required')), $this->formMessages());
-
-        if(! $request->filled('flag'))
-            $request->merge(['flag' => $this->flagFromTitle($request->title)]);
+        ], Product::seoRules(), $this->pricingRules($request->boolean('variable') ? 'nullable' : 'required')), $this->formMessages());
 
         DB::beginTransaction();
         try{
             $product = Product::add($request);
             $product->categories()->sync($request->category);
             $product->carModels()->sync($request->input('car_models', []));
-            $product->addMetaTag($request);
+            $product->saveMetaTag($request);
             $images = explode(',', $request->images);
 
             $product->addImages($images);
@@ -179,47 +174,7 @@ class ProductController extends Controller
             'price.required' => 'قیمت محصول را وارد کنید (یا گزینه ی قیمت بر اساس ویژگی ها را بزنید)',
             'discount.between' => 'درصد تخفیف باید بین ۱ تا ۹۹ باشد',
             'discount_until.required_with' => 'تاریخ پایان تخفیف را وارد کنید',
-            'flag.unique' => 'این پیوند یکتا مال محصول دیگری است',
-            'flag.max' => 'پیوند یکتا خیلی طولانی است',
-        ];
-    }
-
-    /** The typed flag as it is stored: spaces become dashes (see MetaTagTrait). */
-    private function typedFlag(Request $request)
-    {
-        $flag = trim((string) $request->flag);
-        return $flag === '' ? null : str_replace(' ', '-', $flag);
-    }
-
-    /** The flag is the product's url, so two products can't share one. */
-    private function uniqueFlag(Product $product = null)
-    {
-        return Rule::unique('metatags', 'flag')->where('model_type', Product::class)
-            ->ignore(optional(optional($product)->metaTag)->id);
-    }
-
-    /**
-     * Flag for a product saved without one, made from its title: "چراغ جلو 206" → "چراغ-جلو-206".
-     * Numbered ("-2", "-3", …) when another product already has it.
-     */
-    private function flagFromTitle($title, Product $product = null)
-    {
-        $base = trim(preg_replace(['~[/\\\\?#%&"\'<>]+~u', '~[\s-]+~u'], ['', '-'], (string) $title), '-');
-        if($base === '')
-            return null;
-
-        $ignoreId = optional(optional($product)->metaTag)->id;
-        $taken = function($flag) use ($ignoreId){
-            return MetaTag::where('model_type', Product::class)->where('flag', $flag)
-                ->when($ignoreId, function($query) use ($ignoreId){
-                    $query->where('id', '!=', $ignoreId);
-                })->exists();
-        };
-
-        $flag = $base;
-        for($i = 2; $taken($flag); $i++)
-            $flag = $base.'-'.$i;
-        return $flag;
+        ] + Product::seoMessages();
     }
 
     /**
@@ -455,7 +410,7 @@ class ProductController extends Controller
     public function update($id, Request $request)
     {
         $product = Product::withTrashed()->with('metaTag')->findOrFail($id);
-        $request->merge(['flag' => $this->typedFlag($request)]);
+        $request->merge(['flag' => Product::normalizeFlag($request->flag)]);
 
         $this->validate($request, array_merge([
             'title' => 'required',
@@ -466,11 +421,7 @@ class ProductController extends Controller
             'images' => 'nullable|string',
             'car_models' => 'nullable|array',
             'car_models.*' => 'integer|exists:car_models,id',
-            'flag' => ['nullable', 'max:255', $this->uniqueFlag($product)],
-        ], $this->pricingRules()), $this->formMessages());
-
-        if(! $request->filled('flag'))
-            $request->merge(['flag' => $this->flagFromTitle($request->title, $product)]);
+        ], Product::seoRules($product), $this->pricingRules()), $this->formMessages());
 
         DB::beginTransaction();
         try{
@@ -479,12 +430,7 @@ class ProductController extends Controller
             $product->carModels()->sync($request->input('car_models', []));
             if($request->has('images'))
                 $product->syncImages(explode(',', (string) $request->images));
-            if($product->metaTag){
-                $product->editMetaTag($request);
-            }
-            else{
-                $product->addMetaTag($request);
-            }
+            $product->saveMetaTag($request);
             $this->savePricing($product, $request);
             DB::commit();
         }

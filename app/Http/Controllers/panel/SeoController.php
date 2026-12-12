@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\panel;
 
 use App\Http\Controllers\Controller;
+use App\Libraries\FileManager;
+use App\Libraries\Seo;
 use App\Models\Category;
 use App\Models\MetaTag;
 use App\Models\SeoText;
@@ -15,23 +17,63 @@ use Spatie\Sitemap\SitemapGenerator;
 
 class SeoController extends Controller
 {
-    public function home()
+    /** SEO of the pages without a model of their own (App\Libraries\Seo::PAGES). */
+    public function pages()
     {
-        $meta_tag = MetaTag::setting('Home');
-        return view('panel.seo.home', compact('meta_tag'));
+        $metaTags = MetaTag::where('model_id', 0)->whereIn('model_type', array_keys(Seo::PAGES))->get()->keyBy('model_type');
+        return view('panel.seo.pages', ['pages' => Seo::PAGES, 'metaTags' => $metaTags]);
     }
 
-    public function addHome(Request $request)
+    public function editPage($key)
     {
-        $meta_tag = MetaTag::setting('Home');
-        if($meta_tag){
-            $meta_tag->edit($request);
+        abort_unless(array_key_exists($key, Seo::PAGES), 404);
+        $page = Seo::PAGES[$key];
+        $metaTag = MetaTag::where('model_type', $key)->where('model_id', 0)->first();
+        return view('panel.seo.page', compact('key', 'page', 'metaTag'));
+    }
+
+    public function savePage($key, Request $request)
+    {
+        abort_unless(array_key_exists($key, Seo::PAGES), 404);
+        $data = $this->validate($request, [
+            'title' => 'nullable|max:191',
+            'description' => 'nullable|max:1000',
+            'canonical' => 'nullable|url|max:1000',
+            'index' => 'nullable|in:0,1',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:2048',
+        ], [
+            'canonical.url' => 'لینک canonical باید یک آدرس کامل (https://...) باشد',
+            'image.mimes' => 'تصویر اشتراک گذاری باید jpg، png یا webp باشد',
+            'image.max' => 'حجم تصویر اشتراک گذاری حداکثر ۲ مگابایت است',
+        ]);
+
+        $metaTag = MetaTag::firstOrNew(['model_type' => $key, 'model_id' => 0]);
+        $image = $metaTag->image;
+        if($request->hasFile('image') || $request->boolean('remove_image')){
+            FileManager::removeUpload($image, 'seo');
+            $image = null;
         }
-        else{
-            MetaTag::add('Home', $request);
+        if($request->hasFile('image'))
+            $image = FileManager::uploadAs($request->file('image'), 'seo');
+
+        $metaTag->fill([
+            'title' => isset($data['title']) ? trim($data['title']) : null,
+            'description' => isset($data['description']) ? trim($data['description']) : null,
+            'canonical' => $data['canonical'] ?? null,
+            // same column as the model pages: 1 = index, 0 = noindex, empty = the page's default
+            'no_index' => isset($data['index']) ? (int) $data['index'] : null,
+            'image' => $image,
+        ]);
+
+        // nothing left to override: back to the defaults
+        if(collect($metaTag->only(['title', 'description', 'canonical', 'no_index', 'image']))->filter(function($value){ return $value !== null && $value !== ''; })->isEmpty()){
+            if($metaTag->exists)
+                $metaTag->delete();
         }
-        cache()->forget('home_0_meta_cached');
-        return redirect('panel/setting')->with('success', 'انجام شد');
+        else
+            $metaTag->save();
+
+        return redirect('panel/setting')->with('success', 'سئو صفحه «'.Seo::PAGES[$key]['label'].'» ذخیره شد');
     }
 
     public function text($type, $id)

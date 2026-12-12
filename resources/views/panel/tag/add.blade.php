@@ -15,7 +15,7 @@
                             <label for="exampleInputEmail1">عنوان</label>
                             <input type="text" name="title" value="{{old('title')}}" class="form-control" id="exampleInputEmail1" placeholder="">
                         </div>
-                        @include('panel.part.meta_tags')
+                        @include('panel.part.meta_tags', ['type' => App\Models\Tag::class])
                     </div>
                     <!-- /.box-body -->
 

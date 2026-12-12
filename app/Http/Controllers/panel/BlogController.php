@@ -23,20 +23,17 @@ class BlogController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['flag' => Blog::normalizeFlag($request->flag)]);
         $this->validate($request, [
             'title' => 'required',
             'detail' => 'required',
-        ],[
-            'title.required' => 'عنوان محصول را وارد کنید',
-            'detail.required' => 'جزئیات محصول را وارد کیند',
-            'flag.required' => 'پیوند یکتای محصول را وارد کنید',
-            'flag.unique' => 'پیوند یکتای وارد شده از قبل وجود دارد',
-            'meta_title.required' => 'متا تگ عنوان را وارد کنید',
-            'description.required' => 'متاتگ توضیحات را وارد کنید',
-        ]);
+        ] + Blog::seoRules(), [
+            'title.required' => 'عنوان مقاله را وارد کنید',
+            'detail.required' => 'متن مقاله را وارد کنید',
+        ] + Blog::seoMessages());
 
         $blog = Blog::add($request);
-        $blog->addMetaTag($request);
+        $blog->saveMetaTag($request);
         $blog->delete();
         return redirect('panel/blog')->with('success', 'مقاله جدید اضافه شد');
     }
@@ -49,26 +46,17 @@ class BlogController extends Controller
 
     public function update($id, Request $request)
     {
-//        $request->offsetSet('flag', str_replace(' ', '-', $request->flag));
+        $blog = Blog::withTrashed()->findOrFail($id);
+        $request->merge(['flag' => Blog::normalizeFlag($request->flag)]);
         $this->validate($request, [
             'title' => 'required',
             'detail' => 'required',
-        ],[
-            'title.required' => 'عنوان محصول را وارد کنید',
-            'detail.required' => 'جزئیات محصول را وارد کیند',
-            'flag.required' => 'پیوند یکتای محصول را وارد کنید',
-            'flag.unique' => 'پیوند یکتای وارد شده از قبل وجود دارد',
-            'meta_title.required' => 'متا تگ عنوان را وارد کنید',
-            'description.required' => 'متاتگ توضیحات را وارد کنید',
-        ]);
-        $blog = Blog::withTrashed()->find($id);
+        ] + Blog::seoRules($blog), [
+            'title.required' => 'عنوان مقاله را وارد کنید',
+            'detail.required' => 'متن مقاله را وارد کنید',
+        ] + Blog::seoMessages());
         $blog->edit($request);
-        if($blog->metaTag){
-            $blog->editMetaTag($request);
-        }
-        else{
-            $blog->addMetaTag($request);
-        }
+        $blog->saveMetaTag($request);
         return back()->with('success', 'ویرایش شد');
     }
 

@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    {!! \App\Libraries\Seo::metaTag('Home') !!}
-    <meta name="robots" content="noindex, follow">
+    {!! \App\Libraries\Seo::page('Payment') !!}
     @include('part.head')
     <link rel="stylesheet preload" as="style" href="{{asset('css/cart-progress.css')}}">
     <link rel="stylesheet" href="{{asset('bower_components/select2/css/select2.css')}}">

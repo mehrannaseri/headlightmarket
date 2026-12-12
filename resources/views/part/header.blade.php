@@ -32,12 +32,8 @@ $cart = \App\Models\Cart::getActive();
 <div class="mp-topbar">
     <div class="mp-topbar__msg">
         <span class="mp-topbar__led" aria-hidden="true"></span>
-        <span>{{config('setting.brand.tagline')}} — ارسال به سراسر ایران</span>
+        <span><strong>{{config('setting.brand.name')}} (برادران توانا)</strong> بزرگترین مرکز روشنایی خودرو در ایران - ارسال به سراسر ایران</span>
     </div>
-    <nav class="mp-topbar__links hidden-xs">
-        <a href="{{asset('tracking')}}"><i class="fas fa-box"></i>پیگیری سفارش</a>
-        <a href="{{asset('blog')}}"><i class="fas fa-feather-alt"></i>وبلاگ</a>
-    </nav>
 </div>
 
 <header class="mp-header" id="mpHeader">
