@@ -20,6 +20,11 @@
             'q' => 'لامپ LED',
         ],
     ];
+    // the shop filtered by the "نوع لامپ" attribute once products carry that type; until then a search for `q`
+    $hlLightTypes = \App\Models\Value::whereIn('code', array_column($hlTech, 'key'))
+        ->where(function($query){
+            $query->whereHas('products')->orWhereHas('variants.product', function($query){ $query->whereNull('products.deleted_at'); });
+        })->pluck('id', 'code');
 @endphp
 <section class="hl-band hl-guide" data-reveal>
     <header class="hl-band__head">
@@ -56,7 +61,7 @@
                         </li>
                     @endforeach
                 </ul>
-                <a class="hl-tech__link" href="{{route('search', ['q' => $tech['q']])}}">
+                <a class="hl-tech__link" href="{{isset($hlLightTypes[$tech['key']]) ? route('shop', ['value' => [$hlLightTypes[$tech['key']]]]) : route('search', ['q' => $tech['q']])}}">
                     مشاهده محصولات <i class="fas fa-arrow-left"></i>
                 </a>
             </article>
