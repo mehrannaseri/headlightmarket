@@ -200,6 +200,9 @@ a:hover .hl-logo__mark { transform: rotate(-6deg) scale(1.04); }
 /* on carbon surfaces */
 .mp-header .hl-logo, .mp-footer .hl-logo, .mp-auth__brand .hl-logo { color: #fff; }
 .mp-header .hl-logo__en, .mp-footer .hl-logo__en, .mp-auth__brand .hl-logo__en { color: var(--mp-accent); }
+/* the mobile drawer sits inside the dark header but is white */
+.mp-header .mp-drawer__head .hl-logo { color: var(--mp-text); }
+.mp-header .mp-drawer__head .hl-logo__en { color: var(--mp-accent-600); }
 
 /* ---------- Top bar ---------- */
 .mp-topbar {
@@ -1384,6 +1387,9 @@ html body .breadcrumb > li > a:hover { color: var(--mp-text); }
         text-align: center;
     }
     html body .responsive ul.megamenu > li.active .close-menu:before { color: var(--mp-text); font-size: 12px; }
+    /* the + opens a submenu: items without one are plain links */
+    html body .responsive ul.megamenu > li.hover:not(.with-sub-menu):before,
+    html body .responsive ul.megamenu > li.click:not(.with-sub-menu):before { content: none; display: none; }
     html body .responsive ul.megamenu > li.active > a { background: transparent; color: var(--mp-text) !important; }
     html body .responsive ul.megamenu > li > a .caret { display: none; }
     .megamenu-wrapper ul.megamenu > li .sub-menu .content {

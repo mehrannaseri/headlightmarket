@@ -25,14 +25,6 @@
         <!-- sidebar menu: : style can be found in sidebar.less -->
         <ul class="sidebar-menu" data-widget="tree">
             <li class="header">منو</li>
-            @if(auth()->guard('admin')->user()->hasFullAccess() || auth()->guard('admin')->user()->full_access === 3)
-                <li>
-                    <a href="{{asset('panel/new-products')}}">
-                        <i class="fa fa-list-alt"></i> <span>قیمت محصولات جدید</span>
-                        <span class="pull-left-container"></span>
-                    </a>
-                </li>
-            @endif
             @if(auth()->guard('admin')->user()->full_access !== 3 )
                 <li>
                     <a href="{{asset('panel/dashboard')}}">
