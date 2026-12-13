@@ -14,7 +14,6 @@ class Patterns
         ];
     }
 
-
     public static function order($status, $orderCode, $amount = null, $reason = null)
     {
         $pattern = null;
