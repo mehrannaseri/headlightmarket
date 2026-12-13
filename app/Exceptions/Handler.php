@@ -51,9 +51,10 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
-        if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException)
+        // the 404 page at the address asked for, with a real 404 status (a redirect to /404 read as a soft 404)
+        if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException && ! $request->expectsJson())
         {
-            return redirect('404');
+            return response()->view('errors.404', [], 404);
         }
         return parent::render($request, $exception);
     }

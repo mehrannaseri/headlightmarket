@@ -20,6 +20,7 @@ $online_pay = $product->categories[0]->online_pay;
 $faqs = \App\Libraries\Helper::ShowFaq($product);
 $has_countdown = $product->discount && $product->discount->expire_at && \Carbon\Carbon::parse($product->discount->expire_at)->isFuture();
 ?>
+{!! \App\Libraries\SchemaGenerator::faq($faqs) !!}
 <main class="mp-pdp">
     <nav class="mp-plp__crumbs">@include('part.breadcrumb', ['model' => $product])</nav>
 

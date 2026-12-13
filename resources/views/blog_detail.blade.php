@@ -25,6 +25,7 @@ $words = $plain === '' ? 0 : count(explode(' ', $plain));
 $read_minutes = max(1, (int) ceil($words / 200));
 $faqs = \App\Libraries\Helper::ShowFaq($blog);
 ?>
+{!! \App\Libraries\SchemaGenerator::faq($faqs) !!}
 <main class="mp-blog mp-article-page">
     <nav class="mp-plp__crumbs">
         <ul class="breadcrumb">

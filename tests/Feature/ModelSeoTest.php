@@ -195,7 +195,7 @@ class ModelSeoTest extends TestCase
 
     public function test_unknown_tag_url_is_a_404_not_an_error()
     {
-        // the app sends every 404 to its /404 page
-        $this->get('/tag/no-such-tag')->assertRedirect('/404');
+        $this->stubNotFoundPage();
+        $this->get('/tag/no-such-tag')->assertNotFound();
     }
 }

@@ -381,8 +381,8 @@ class Helper
     public static function getParagraph($product)
     {
 
-        if(isset($product->metatag) and ! is_null($product->metatag->description)){
-            $description = $product->metatag->description;
+        if(isset($product->metaTag) and ! is_null($product->metaTag->description)){
+            $description = $product->metaTag->description;
         }
         else{
 

@@ -227,6 +227,7 @@ class Seo
         return $result.'
                 <meta property="og:type" content="'.$type.'" />
                 <meta property="og:url" content="'.$esc($canonical).'" />
-                <meta property="og:image" content="'.$esc($image).'" />';
+                <meta property="og:image" content="'.$esc($image).'" />
+                <meta name="twitter:card" content="summary_large_image" />';
     }
 }

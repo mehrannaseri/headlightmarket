@@ -55,18 +55,21 @@ class SiteMapGenerator extends Command
         // pages without a model, as far as they are indexable (panel/setting)
         foreach (Seo::indexablePages() as $path){
             $sitemap->add(Url::create($path)
-                ->setLastModificationDate(Carbon::yesterday())
+                ->setLastModificationDate(Carbon::today())
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
                 ->setPriority($path === '/' ? 1 : 0.5));
         }
-        // noindex pages stay out of the sitemap
-        $add = function ($model, $priority) use ($sitemap){
+        // noindex pages stay out of the sitemap; the date is when the page last changed
+        $add = function ($model, $priority, $image = null) use ($sitemap){
             if (! $model->isIndexable() || ! ($url = Helper::link($model)))
                 return;
-            $sitemap->add(Url::create($url)
-                ->setLastModificationDate(Carbon::yesterday())
+            $entry = Url::create($url)
+                ->setLastModificationDate($model->updated_at ?: Carbon::today())
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority($priority));
+                ->setPriority($priority);
+            if ($image)
+                $entry->addImage(Helper::image($image), $model->name ?? $model->title);
+            $sitemap->add($entry);
         };
 
         foreach ($categories as $item){
@@ -86,10 +89,10 @@ class SiteMapGenerator extends Command
             }
         }
 
-        $products = Product::with('metaTag')->whereIn('id', $product_ids)->orderByDesc('created_at')->get();
+        $products = Product::with('metaTag', 'file.data')->whereIn('id', $product_ids)->orderByDesc('created_at')->get();
 
         foreach ($products as $item){
-            $add($item, 1);
+            $add($item, 1, optional(optional($item->file)->data)->url);
         }
 
         foreach ($blogs as $item){

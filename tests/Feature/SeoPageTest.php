@@ -136,9 +136,9 @@ class SeoPageTest extends TestCase
 
     public function test_panel_rejects_unknown_pages_and_bad_canonicals()
     {
-        // the app sends every 404 to its /404 page
-        $this->get('/panel/setting/page/Nope')->assertRedirect('/404');
-        $this->post('/panel/setting/page/Nope', ['title' => 'x'])->assertRedirect('/404');
+        $this->stubNotFoundPage();
+        $this->get('/panel/setting/page/Nope')->assertNotFound();
+        $this->post('/panel/setting/page/Nope', ['title' => 'x'])->assertNotFound();
         $this->post('/panel/setting/page/Home', ['canonical' => 'not a link'])->assertSessionHasErrors('canonical');
         $this->assertSame(0, MetaTag::count());
     }

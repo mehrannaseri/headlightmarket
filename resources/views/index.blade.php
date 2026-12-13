@@ -4,17 +4,7 @@
 <head>
     {!! \App\Libraries\Seo::page('Home') !!}
     {!! \App\Libraries\SchemaGenerator::organization() !!}
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'WebSite',
-        'name' => config('setting.brand.name'),
-        'url' => url('/'),
-        'potentialAction' => [
-            '@type' => 'SearchAction',
-            'target' => route('search').'?q={search_term_string}',
-            'query-input' => 'required name=search_term_string',
-        ],
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    {!! \App\Libraries\SchemaGenerator::website() !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl5')}}">

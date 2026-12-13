@@ -13,6 +13,7 @@
 $has_sidebar = $category->child->count() > 0 || count($filters[0]) > 0;
 $faqs = \App\Libraries\Helper::ShowFaq($category);
 ?>
+{!! \App\Libraries\SchemaGenerator::faq($faqs) !!}
 <main class="mp-plp">
     <nav class="mp-plp__crumbs">@include('part.breadcrumb', ['model' => $category])</nav>
 

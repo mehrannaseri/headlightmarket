@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,5 +17,17 @@ abstract class TestCase extends BaseTestCase
         (new \CreatePaymentGatewaysTable())->up();
         DB::table('payment_gateways')->update(['status' => 0]);
         DB::table('payment_gateways')->whereIn('name', $active)->update(['status' => 1]);
+    }
+
+    /** A bare errors/404 view in front of the real one, which needs the whole storefront database. */
+    protected function stubNotFoundPage()
+    {
+        $views = sys_get_temp_dir().'/headlight-views-'.uniqid();
+        File::makeDirectory($views.'/errors', 0777, true);
+        File::put($views.'/errors/404.blade.php', 'یافت نشد');
+        app('view')->getFinder()->prependLocation($views);
+        $this->beforeApplicationDestroyed(function () use ($views) {
+            File::deleteDirectory($views);
+        });
     }
 }

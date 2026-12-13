@@ -14,6 +14,7 @@
 $faqs = \App\Libraries\Helper::ShowFaq($tag);
 $tag_products_link = \App\Libraries\Helper::link($tag);
 ?>
+{!! \App\Libraries\SchemaGenerator::faq($faqs) !!}
 <main class="mp-blog mp-blog-tag">
     <nav class="mp-plp__crumbs">
         <ul class="breadcrumb">

@@ -31,8 +31,18 @@ use Illuminate\Support\Facades\Route;
 
 //Imgfly::routes();
 
+// built here rather than a static file so the sitemap line carries the site's own address
+Route::get('robots.txt', function(){
+    $lines = ['User-agent: *'];
+    foreach(['/panel', '/cart', '/payment', '/client'] as $path)
+        $lines[] = 'Disallow: '.$path;
+    $lines[] = '';
+    $lines[] = 'Sitemap: '.url('sitemap.xml');
+    return response(implode("\n", $lines)."\n", 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+});
+
 Route::get('/404', function(){
-    return view('errors.404');
+    return response()->view('errors.404', [], 404);
 })->name('404');
 
 Route::get('/s/{slug}', [BuyerCommentController::class, 'index']);
@@ -334,4 +344,9 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::get('/add', [\App\Http\Controllers\panel\SalesController::class, 'create'])->name('add-sale');
         Route::post('/add', [\App\Http\Controllers\panel\SalesController::class, 'store']);
     });
+});
+
+// addresses no route knows: the 404 page inside the web middleware (session, customer login)
+Route::fallback(function(){
+    return response()->view('errors.404', [], 404);
 });

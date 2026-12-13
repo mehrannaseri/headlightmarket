@@ -12,6 +12,7 @@
 $faqs = \App\Libraries\Helper::ShowFaq($tag);
 $other_tags = $tags->filter(function($t) use ($tag) { return $t->id != $tag->id; });
 ?>
+{!! \App\Libraries\SchemaGenerator::faq($faqs) !!}
 <main class="mp-plp mp-product-tag">
     <nav class="mp-plp__crumbs">
         <ul class="breadcrumb">
