@@ -65,7 +65,7 @@ Route::get('shop', [\App\Http\Controllers\ShopController::class, 'index'])->name
 Route::get('/', 'HomeController@index')->name('home');
 Route::post('/subscribe', 'HomeController@subscribe');
 Route::get('products/{title}', [CategoryController::class, 'index']);
-Route::post('products/filter/{id}', [CategoryController::class, 'filter']);
+Route::get('products/filter/{id}', [CategoryController::class, 'filter']);
 Route::get('product/{id}/torobpay-offer', [ProductController::class, 'torobpayOffer'])->whereNumber('id')->middleware('throttle:60,1')->name('product.torobpay-offer');
 Route::get('product/{title}', [ProductController::class, 'index']);
 Route::post('product/rate/save', [ProductController::class,'rating']);

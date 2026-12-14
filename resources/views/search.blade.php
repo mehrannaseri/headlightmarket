@@ -51,10 +51,10 @@ $blog_total = $blogs->total();
                 <span class="mp-cart__count">{{number_format($product_total)}} کالا</span>
             </header>
             @if($product_total > 0)
-                <div class="mp-grid mp-grid--wide">
+                <div class="mp-grid mp-grid--wide" data-infinite-list="products">
                     @include('part.card', ['size' => 'col-xs-12 col-sm-4 col-lg-2', 'products' => $products])
                 </div>
-                <div class="mp-plp__paginate" id="paginate">
+                <div class="mp-plp__paginate" id="paginate" data-infinite="products">
                     {{$products->appends(['products' => $products->currentPage()])->links('part.pagination')}}
                 </div>
             @else
@@ -69,10 +69,10 @@ $blog_total = $blogs->total();
                 <span class="mp-cart__count">{{number_format($blog_total)}} مقاله</span>
             </header>
             @if($blog_total > 0)
-                <div class="mp-post-grid mp-post-grid--3">
+                <div class="mp-post-grid mp-post-grid--3" data-infinite-list="blogs">
                     @include('part.blog', ['data' => $blogs, 'width' => 409, 'height' => 230, 'heading' => 'h3'])
                 </div>
-                <div class="mp-plp__paginate">
+                <div class="mp-plp__paginate" data-infinite="blogs">
                     {{$blogs->appends(['blogs' => $blogs->currentPage()])->links('part.pagination')}}
                 </div>
             @else

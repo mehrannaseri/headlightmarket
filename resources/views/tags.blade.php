@@ -49,11 +49,11 @@ $other_tags = $tags->filter(function($t) use ($tag) { return $t->id != $tag->id;
                     <a href="{{asset('/')}}" class="mp-btn">بازگشت به صفحه اصلی</a>
                 </div>
             @else
-                <div class="mp-grid" id="carts">
+                <div class="mp-grid" id="carts" data-infinite-list="products">
                     @include('part.card', ['size' => 'col-xs-12 col-sm-4 col-lg-3', 'products' => $products])
                 </div>
             @endif
-            <div class="mp-plp__paginate" id="paginate">
+            <div class="mp-plp__paginate" id="paginate" data-infinite="products">
                 {{$products->links('part.pagination')}}
             </div>
         </div>

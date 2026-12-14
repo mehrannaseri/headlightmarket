@@ -48,11 +48,11 @@ $tag_products_link = \App\Libraries\Helper::link($tag);
                     <a href="{{asset('blog')}}" class="mp-btn">مشاهده همه مقالات</a>
                 </div>
             @else
-                <div class="mp-post-grid">
+                <div class="mp-post-grid" data-infinite-list="blogs">
                     @include('part.blog', ['data' => $blogs, 'width' => 299, 'height' => 168])
                 </div>
             @endif
-            <div class="mp-plp__paginate">
+            <div class="mp-plp__paginate" data-infinite="blogs">
                 {{$blogs->links('part.pagination')}}
             </div>
         </div>

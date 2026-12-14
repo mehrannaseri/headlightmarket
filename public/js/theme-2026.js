@@ -72,10 +72,60 @@
     });
 })();
 
+// Endless lists: a [data-infinite="key"] box holds part/pagination's next-page link; as it scrolls
+// near, that page's [data-infinite-list="key"] items are added to ours and its link replaces this one.
+(function () {
+    var boxes = document.querySelectorAll('[data-infinite]');
+    if (!boxes.length || !('IntersectionObserver' in window) || !window.fetch) return;
+
+    // the next page is either a whole page or the category filter's {list, paginate} json (js/filter.js)
+    function read(res, key) {
+        if (!res.ok) throw new Error(res.status);
+        if (/json/.test(res.headers.get('Content-Type'))) return res.json();
+        return res.text().then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var list = doc.querySelector('[data-infinite-list="' + key + '"]');
+            var box = doc.querySelector('[data-infinite="' + key + '"]');
+            return {list: list ? list.innerHTML : '', paginate: box ? box.innerHTML : ''};
+        });
+    }
+
+    function load(box) {
+        var link = box.querySelector('a[rel="next"]');
+        if (!link || box.classList.contains('is-loading')) return;
+        var key = box.getAttribute('data-infinite');
+        box.classList.add('is-loading');
+        box.classList.remove('is-failed');
+        fetch(link.href, {credentials: 'same-origin'})
+            .then(function (res) { return read(res, key); })
+            .then(function (page) {
+                document.querySelector('[data-infinite-list="' + key + '"]').insertAdjacentHTML('beforeend', page.list);
+                box.innerHTML = page.paginate.trim();
+                box.classList.remove('is-loading');
+                document.dispatchEvent(new CustomEvent('mp:list-change'));
+            })
+            .catch(function () {
+                // the link shows again: a click opens the next page itself
+                box.classList.remove('is-loading');
+                box.classList.add('is-failed');
+            });
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) load(entry.target); });
+    }, {rootMargin: '0px 0px 800px 0px'});
+    // observing again reports where the box is now: a page too short to push it away loads the next one too
+    function watch() {
+        boxes.forEach(function (box) { io.unobserve(box); io.observe(box); });
+    }
+    boxes.forEach(function (box) { box.classList.add('is-infinite'); });
+    watch();
+    document.addEventListener('mp:list-change', watch);
+})();
+
 // Discount countdowns on product cards (part/product-card.blade.php).
 (function () {
-    var els = document.querySelectorAll('.discount-countdown');
-    if (!els.length) return;
+    var els = [], timer = null;
     function pad(n) { return n < 10 ? '0' + n : n; }
     function tick() {
         els.forEach(function (el) {
@@ -87,6 +137,13 @@
             el.querySelector('.cd-secs').textContent = pad(Math.floor((diff % 60000) / 1000));
         });
     }
-    tick();
-    setInterval(tick, 1000);
+    function start() {
+        els = document.querySelectorAll('.discount-countdown');
+        if (!els.length) return;
+        tick();
+        if (!timer) timer = setInterval(tick, 1000);
+    }
+    start();
+    // endless lists and the category filter add cards later
+    document.addEventListener('mp:list-change', start);
 })();

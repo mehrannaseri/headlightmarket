@@ -1089,39 +1089,41 @@ html body .breadcrumb > li > a { color: var(--mp-text-2); }
 html body .breadcrumb > li:last-child > a { color: var(--mp-text); font-weight: 700; }
 html body .breadcrumb > li > a:hover { color: var(--mp-text); }
 
-/* ---------- Pagination ---------- */
-.mp-pagination.pagination {
+/* ---------- Endless lists (part/pagination) ---------- */
+/* without the script it's a plain «صفحه بعد» link; with it (.is-infinite) just a spinner while the next page loads */
+.mp-infinite {
     display: inline-flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 6px;
-    margin: 0;
-    padding: 6px;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
     border: 1px solid var(--mp-border);
     border-radius: 999px;
     background: var(--mp-surface);
     box-shadow: var(--mp-shadow-sm);
-}
-.mp-pagination.pagination a {
-    float: none;
-    min-width: 40px;
-    height: 40px;
-    padding: 0 10px;
-    border-radius: 999px !important;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     color: var(--mp-text-2);
     font-weight: 700;
     font-size: 13.5px;
     text-decoration: none;
-    transition: background .2s, color .2s;
 }
-.mp-pagination.pagination a:hover:not(.active):not(.disabled) { background: var(--mp-surface-2); color: var(--mp-text); }
-.mp-pagination.pagination a.active { background: var(--mp-ink-2); color: #fff; }
-.mp-pagination.pagination a.disabled { opacity: .35; pointer-events: none; }
-.mp-pagination.pagination .mp-pagination__arrow { font-size: 11px; background: var(--mp-surface-2); }
-.mp-pagination.pagination .mp-pagination__dots { pointer-events: none; }
+.mp-infinite:hover { background: var(--mp-surface-2); color: var(--mp-text); text-decoration: none; }
+.mp-infinite__spinner {
+    display: none;
+    width: 26px;
+    height: 26px;
+    border: 3px solid var(--mp-border-2);
+    border-top-color: var(--mp-ink-2);
+    border-radius: 50%;
+    animation: mpSpin .8s linear infinite;
+}
+.is-infinite:not(.is-failed) .mp-infinite { border: 0; background: none; box-shadow: none; pointer-events: none; }
+.is-infinite:not(.is-failed) .mp-infinite__spinner { display: block; }
+.is-infinite:not(.is-failed) .mp-infinite__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .mp-infinite__spinner { animation-duration: 2s; }
+}
 
 /* ---------- Blog post card (part/blog) ---------- */
 .mp-post {

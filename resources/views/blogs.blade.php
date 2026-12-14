@@ -50,12 +50,12 @@ $rest = $featured ? $blogs->slice(1) : $blogs;
             @endif
 
             @if($rest->count() > 0)
-                <div class="mp-post-grid">
+                <div class="mp-post-grid" data-infinite-list="blogs">
                     @include('part.blog', ['data' => $rest, 'width' => 299, 'height' => 168])
                 </div>
             @endif
 
-            <div class="mp-plp__paginate">
+            <div class="mp-plp__paginate" data-infinite="blogs">
                 {{$blogs->links('part.pagination')}}
             </div>
         </div>

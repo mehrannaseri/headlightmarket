@@ -1,19 +1,7 @@
 var data = [];
 var filters = [];
-var filtering = false;
-var elmnt = {};
-var url = '';
-var filter_name = '';
-var filter_id = '';
-var cat = '';
 var check_count = 0;
-function filter(elem,category, base_url, name, id, page = 1){
-    elmnt = elem;
-    url = base_url;
-    filter_name = name;
-    filter_id = id;
-    filtering = true;
-    cat = category;
+function filter(elem,category, base_url, name, id){
     if(elem.checked == true){
         check_count++;
         if(!data.includes(name)){
@@ -39,27 +27,20 @@ function filter(elem,category, base_url, name, id, page = 1){
         window.location.reload();
     }
     else{
-        var formData = new FormData();
-        // formData.append("filter[category]", category);
-        var i = 0;
+        // a GET: the next-page link it returns keeps these filters for the endless list (js/theme-2026.js)
+        var query = {};
         for (var key in filters) {
-            formData.append("filter["+key+"]", filters[key]);
+            query["filter["+key+"]"] = filters[key].join(',');
         }
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
         $.ajax({
-            type:'POST',
+            type:'GET',
             dataType: 'json',
-            url: base_url+'products/filter/'+category+'?page='+page,
-            data: formData,
-            processData: false,
-            contentType: false,
+            url: base_url+'products/filter/'+category,
+            data: query,
             success:function(data) {
                 document.getElementById('carts').innerHTML = data.list;
                 document.getElementById('paginate').innerHTML = data.paginate;
+                document.dispatchEvent(new CustomEvent('mp:list-change'));
                 $('.description .title').matchHeight();
                 $('.description .price').matchHeight();
             }
@@ -68,13 +49,3 @@ function filter(elem,category, base_url, name, id, page = 1){
 
 
 }
-$(document).ready(function () {
-    $('#paginate').on('click', '.pagination a', function (e) {
-        if(filtering === true){
-            filter(elmnt, cat, url,filter_name, filter_id, $(this).attr('href').split('page=')[1]);
-            e.preventDefault();
-        }
-
-    });
-});
-

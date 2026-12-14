@@ -48,10 +48,10 @@ $vehicle = $selectedModel ? $selectedModel->name : optional($selectedBrand)->nam
                 <h2 class="mp-plp__toolbar-title"><i class="fas fa-box"></i>{{$title}}</h2>
                 <span class="mp-cart__count">{{number_format($product_total)}} کالا</span>
             </header>
-            <div class="mp-grid mp-grid--wide">
+            <div class="mp-grid mp-grid--wide" data-infinite-list="products">
                 @include('part.card', ['size' => 'col-xs-12 col-sm-4 col-lg-2', 'products' => $products])
             </div>
-            <div class="mp-plp__paginate" id="paginate">
+            <div class="mp-plp__paginate" id="paginate" data-infinite="products">
                 {{$products->links('part.pagination')}}
             </div>
         </section>

@@ -61,7 +61,7 @@ class CategoryController extends Controller
 
         $products = Product::filter($request)->whereHas('categories', function($query) use($child){
             $query->whereIn('category_id', $child);
-        })->orderByDesc('created_at')->paginate($this->paginate);
+        })->orderByDesc('created_at')->paginate($this->paginate)->withQueryString();
         $paginate = $products->links('part.pagination')->render();
         $view = View::make('part.card', ['products' => $products, 'size' => 'col-xs-12 col-sm-4 col-lg-3'])->render();
         return response()->json(['list' => $view, 'paginate' => $paginate]);

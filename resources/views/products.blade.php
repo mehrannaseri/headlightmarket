@@ -53,7 +53,7 @@ $faqs = \App\Libraries\Helper::ShowFaq($category);
                 @endif
             </div>
 
-            <div class="mp-grid" id="carts">
+            <div class="mp-grid" id="carts" data-infinite-list="products">
                 @include('part.card', ['size' => 'col-xs-12 col-sm-4 col-lg-3', 'products' => $products])
             </div>
             @if($products->total() == 0)
@@ -63,7 +63,7 @@ $faqs = \App\Libraries\Helper::ShowFaq($category);
                     <a href="{{asset('/')}}" class="mp-btn">بازگشت به صفحه اصلی</a>
                 </div>
             @endif
-            <div class="mp-plp__paginate" id="paginate">
+            <div class="mp-plp__paginate" id="paginate" data-infinite="products">
                 {{$products->links('part.pagination')}}
             </div>
         </div>
