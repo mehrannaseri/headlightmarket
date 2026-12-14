@@ -20,9 +20,7 @@
                 {{config('setting.brand.name')}}، {{config('setting.brand.tagline')}}؛ عرضه‌کننده‌ی انواع چراغ جلو، چراغ عقب (خطر)، کاسه چراغ، طلق، چراغ مه‌شکن و لامپ‌های LED و زنون برای خودروهای داخلی و خارجی.
                 هدف ما این است که قطعه‌ی درست را با بهترین قیمت، ضمانت اصالت و ارسال سریع به دست شما برسانیم تا با خیال راحت و دید بهتر رانندگی کنید.
             </p>
-            <ul class="mp-footer__social">
-                {!! \App\Libraries\Helper::socials() !!}
-            </ul>
+            @include('part.socials')
         </div>
 
         <div class="mp-footer__col">

@@ -127,6 +127,7 @@ class SupportController extends Controller
             'link' => $request->link,
             'icon' => $icon
         ]);
+        Social::forgetCache();
         return back()->with('success', 'انجام شد');
     }
 
@@ -136,6 +137,7 @@ class SupportController extends Controller
         if(! $social)
             return back()->with('danger', 'خطایی رخ داد');
         $social->delete();
+        Social::forgetCache();
         return back()->with('success', 'حذف شد');
     }
 

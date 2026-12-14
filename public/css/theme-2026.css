@@ -693,7 +693,9 @@ a:hover .hl-logo__mark { transform: rotate(-6deg) scale(1.04); }
     margin-left: 6px;
 }
 .mp-footer__contact > span:after { content: ""; display: block; margin-bottom: 10px; }
-.mp-footer__social { display: flex; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.mp-footer__follow { margin-top: 22px; }
+.mp-footer__follow .mp-footer__title { margin-bottom: 12px; font-size: 14px; }
+.mp-footer__social { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mp-footer__social li { margin: 0 !important; }
 .mp-footer__social img {
     width: 40px;

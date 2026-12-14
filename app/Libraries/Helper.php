@@ -9,7 +9,6 @@ use App\Models\Category;
 use App\Models\Contact;
 use App\Models\MetaTag;
 use App\Models\Product;
-use App\Models\Social;
 use App\Models\Support;
 use App\Models\Tag;
 use Illuminate\Support\Facades\Redis;
@@ -235,20 +234,6 @@ class Helper
             $i = 0;
             $result .= $support->name.' : <a onclick="eventCollector(`call-btn-up`, '.$support->mobile.')" href="javascript:void(0)">'.$support->mobile.'</a> ';//.($i < sizeof($support) - 1 ? ',' : '');
 //        }
-        return $result;
-    }
-
-    public static function socials()
-    {
-        $socials = unserialize(cache()->get('socials'));
-        if(! $socials){
-            $socials = Social::all();
-            cache()->set('socials', serialize($socials));
-        }
-        $result = '';
-        foreach($socials as $social){
-            $result .= '<li class="margin_left_10"><a href="'.$social->link.'" rel="nofollow external noopener noreferrer" target="_blank"><img alt="شبکه های اجتماعی '.config('setting.brand.name').'" src="'.self::image($social->icon).'"></a></li>';
-        }
         return $result;
     }
 
