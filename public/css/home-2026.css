@@ -837,3 +837,29 @@
 @media (prefers-reduced-motion: reduce) {
     .hl-lamp__halo, .hl-lamp__core, .hl-beam, .hl-lamp__signal i, .hl-hero__tag, .hl-hero__eyebrow i { animation: none !important; }
 }
+
+/* ===== Light hero: white + amber/orange, car photo (2026-12-15) ===== */
+.hl-hero{background:radial-gradient(45% 70% at 22% 45%,rgba(245,158,11,.14),transparent 70%),linear-gradient(180deg,#ffffff 0%,#fff7e6 70%,#ffedd5 100%);color:var(--mp-text)}
+.hl-hero__word{color:rgba(234,88,12,.07)}
+.hl-hero__floor{background:repeating-linear-gradient(90deg,rgba(234,88,12,.06) 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,rgba(234,88,12,.06) 0 1px,transparent 1px 46px)}
+.hl-hero__eyebrow{border-color:#fde68a;background:#ffffff;color:var(--mp-accent-600)}
+.hl-hero__title{color:var(--mp-text) !important}
+.hl-hero__title span{background:linear-gradient(90deg,#f59e0b,#ea580c);-webkit-background-clip:text;background-clip:text}
+.hl-hero__text{color:var(--mp-text-2)}
+.hl-hero__stats li{color:var(--mp-text-2)}
+.hl-hero__stats strong{color:var(--mp-text)}
+.hl-hero__quick{color:var(--mp-text-3)}
+.hl-hero__quick a{color:var(--mp-text-2);border-bottom-color:#fcd34d}
+.hl-btn-glass.mp-btn{background:#ffffff;color:var(--mp-text) !important;border:1.5px solid #fde68a;box-shadow:none}
+.hl-btn-glass.mp-btn:hover{background:#fff7e6}
+.hl-hero__car{width:100%;max-width:640px;border-radius:28px;box-shadow:0 30px 60px -24px rgba(234,88,12,.4);object-fit:cover;aspect-ratio:4/3}
+.hl-hero__tag{background:#ffffff !important;color:var(--mp-text) !important;border:1px solid #fde68a;box-shadow:var(--mp-shadow)}
+.mp-section--featured{background:radial-gradient(50% 80% at 85% 0%,rgba(245,158,11,.16),transparent 65%),linear-gradient(180deg,#ffffff 0%,#fff7e6 100%)}
+.mp-section--featured .mp-section__title{color:var(--mp-text)}
+.mp-section--featured .mp-nav-btn{border-color:#fde68a;background:#ffffff;color:var(--mp-text)}
+.hl-band{background:radial-gradient(40% 70% at 10% 0%,rgba(245,158,11,.14),transparent 70%),linear-gradient(180deg,#ffffff 0%,#fff7e6 100%);color:var(--mp-text-2)}
+.hl-band .hl-kicker{color:var(--mp-accent-600)}
+.hl-band__title{color:var(--mp-text) !important}
+.hl-spectrum__bar i{border-color:#ffffff}
+.hl-spectrum__bar i span{color:var(--mp-text)}
+.hl-spectrum__legend{color:var(--mp-text-3)}

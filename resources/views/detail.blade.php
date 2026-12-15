@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('css/satisfaction.css')}}">
     <link rel="stylesheet" href="{{asset('css/listing-2026.css?v=hl2')}}">
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl5')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl6')}}">
     <link rel="stylesheet" href="{{asset('css/pdp-2026.css?v=hl8')}}">
 </head>
 <body class="mp-pdp-page">

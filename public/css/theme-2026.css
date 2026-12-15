@@ -23,12 +23,12 @@
     --mp-grad: linear-gradient(135deg, #2b2f37 0%, #121418 100%);
     --mp-grad-steel: linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%);
     /* signal yellow (fog lamp / turn signal): primary calls to action and highlights */
-    --mp-accent: #ffc400;
-    --mp-accent-600: #f0b000;
-    --mp-accent-rgb: 255, 196, 0;
-    --mp-accent-50: #fff6d1;
-    --mp-on-accent: #14161b;
-    --mp-grad-accent: linear-gradient(135deg, #ffd84d 0%, #ffbf00 100%);
+    --mp-accent: #f59e0b;
+    --mp-accent-600: #ea580c;
+    --mp-accent-rgb: 245, 158, 11;
+    --mp-accent-50: #fff7e6;
+    --mp-on-accent: #ffffff;
+    --mp-grad-accent: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
     /* cool LED light, only on dark surfaces (beams, glows) */
     --mp-led: #cfeaff;
     --mp-led-rgb: 207, 234, 255;
@@ -53,9 +53,9 @@
     --mp-showroom: #f4f5f7;
     /* big page headers (listing, blog, tracking, profile, auth): carbon lit from a corner */
     --mp-panel-lit:
-        radial-gradient(60% 120% at 100% 0%, rgba(255, 196, 0, .16), transparent 60%),
+        radial-gradient(60% 120% at 100% 0%, rgba(245, 158, 11, .18), transparent 60%),
         radial-gradient(50% 90% at 0% 100%, rgba(207, 234, 255, .1), transparent 70%),
-        linear-gradient(135deg, #1d2026 0%, #121418 60%, #0c0d10 100%);
+        linear-gradient(135deg, #ffffff 0%, #fff7e6 60%, #ffedd5 100%);
     /* status */
     --mp-ok-bg: #e9f8f0;
     --mp-ok-text: #0f7a4c;
@@ -1782,3 +1782,39 @@ html body textarea:focus { border-color: var(--mp-accent-600) !important; }
     .hl-chip { flex: 0 0 auto; }
     .hl-finder__popular { width: 100%; }
 }
+
+/* ===== Light theme: white + amber/orange (employer request, 2026-12-15) ===== */
+.mp-topbar{background:#fff7e6;color:var(--mp-text-2);border-bottom:1px solid #fde68a}
+.mp-topbar__msg > span:last-child{color:var(--mp-text)}
+.mp-topbar__msg strong{color:var(--mp-accent-600)}
+.mp-header{background:#ffffff;color:var(--mp-text);box-shadow:0 1px 0 #fde68a}
+.mp-header.is-stuck{box-shadow:0 18px 40px -22px rgba(234,88,12,.35)}
+.mp-header .hl-logo,.mp-footer .hl-logo,.mp-auth__brand .hl-logo{color:var(--mp-text)}
+.mp-header .hl-logo__en,.mp-footer .hl-logo__en{color:var(--mp-accent-600)}
+.mp-header .mp-search input{border-color:#fde68a;background:#fff7e6;color:var(--mp-text)}
+.mp-header .mp-search input::placeholder{color:var(--mp-text-3)}
+.mp-header .mp-search__icon{color:var(--mp-accent-600)}
+.mp-header .mp-search input:focus{background:#ffffff;border-color:var(--mp-accent)}
+.mp-action{border-color:#fde68a;color:var(--mp-text) !important;background:#ffffff}
+.mp-action:hover{border-color:var(--mp-accent);background:#fff7e6}
+.mp-action > i{color:var(--mp-accent-600)}
+.mp-action__caret{color:var(--mp-text-3) !important}
+.mp-icon-btn{border-color:#fde68a;color:var(--mp-text);background:#ffffff}
+.mp-nav.menu{border-top:1px solid #fde68a}
+@media (min-width:992px){
+ .container-megamenu.horizontal ul.megamenu > li > a{color:var(--mp-text-2)}
+ .container-megamenu.horizontal ul.megamenu > li:hover > a,.container-megamenu.horizontal ul.megamenu > li.active > a{color:var(--mp-accent-600)}
+ .container-megamenu.horizontal ul.megamenu > li > a .caret{color:var(--mp-text-3)}
+}
+.mp-footer{background:#fff7e6;color:var(--mp-text-2);border-top:1px solid #fde68a}
+.mp-footer a{color:var(--mp-text-2)}
+.mp-footer a:hover{color:var(--mp-accent-600) !important}
+.mp-footer__news{color:var(--mp-text);border-bottom:1px solid #fde68a}
+.mp-footer__news-title{color:var(--mp-text)}
+.mp-footer__news-text small{color:var(--mp-text-2)}
+.mp-footer__news-form{border-color:#fde68a;background:#ffffff}
+.mp-footer__news-form input{color:var(--mp-text)}
+.mp-footer__news-form input::placeholder{color:var(--mp-text-3)}
+.mp-footer__title{color:var(--mp-text)}
+.mp-footer__links a:before{background:#fcd34d}
+html body .mp-plp__hero,html body .mp-blog-hero,html body .mp-track-hero,html body .mp-profile__hero,html body .mp-poll__hero,html body .mp-auth__brand{box-shadow:0 30px 60px -34px rgba(234,88,12,.35);color:var(--mp-text)}

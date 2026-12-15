@@ -7,7 +7,7 @@
     {!! \App\Libraries\SchemaGenerator::website() !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl5')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl6')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
