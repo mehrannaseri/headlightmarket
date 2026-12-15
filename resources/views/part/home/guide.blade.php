@@ -1,70 +1,31 @@
-{{-- Buyer's guide on a carbon band: halogen vs. xenon vs. LED, each with a beam in its colour temperature (indicative values) --}}
+{{-- Quick shop band (replaces the halogen/xenon/LED guide at the employer's request):
+     the four most-bought part types with real starting prices, linking to their categories. --}}
 @php
-    $hlTech = [
-        [
-            'key' => 'halogen', 'name' => 'هالوژن', 'en' => 'HALOGEN', 'kelvin' => '۳۲۰۰K', 'kelvin_pos' => 14,
-            'text' => 'نور زرد و گرم، قیمت مناسب و نصب ساده؛ گزینه‌ی استاندارد بیشتر خودروها.',
-            'bars' => ['شدت نور' => 2, 'طول عمر' => 1, 'مصرف بهینه' => 1],
-            'q' => 'لامپ هالوژن',
-        ],
-        [
-            'key' => 'xenon', 'name' => 'زنون', 'en' => 'XENON / HID', 'kelvin' => '۴۳۰۰ تا ۶۰۰۰K', 'kelvin_pos' => 56,
-            'text' => 'نور بسیار قوی با پرتاب بلند؛ مناسب جاده‌های بین‌شهری و رانندگی در شب.',
-            'bars' => ['شدت نور' => 5, 'طول عمر' => 3, 'مصرف بهینه' => 3],
-            'q' => 'زنون',
-        ],
-        [
-            'key' => 'led', 'name' => 'ال‌ای‌دی', 'en' => 'LED', 'kelvin' => '۵۵۰۰ تا ۶۵۰۰K', 'kelvin_pos' => 80,
-            'text' => 'نور سفید و یکنواخت، روشن شدن آنی، مصرف کم و طول عمر بسیار بالا.',
-            'bars' => ['شدت نور' => 4, 'طول عمر' => 5, 'مصرف بهینه' => 5],
-            'q' => 'لامپ LED',
-        ],
+    $quickShop = [
+        ['title' => 'هدلایت', 'icon' => 'fa-lightbulb', 'desc' => 'هدلایت‌های MZM و لنزو با پایه‌های H1 تا 9005، سفید، آفتابی و لیمویی', 'from' => '۲٬۲۰۰٬۰۰۰'],
+        ['title' => 'لنز چراغ', 'icon' => 'fa-dot-circle', 'desc' => 'لنز پروژکتور تک‌چشم تا پنج‌چشم برای نور متمرکز و خط کات تمیز', 'from' => '۵٬۹۰۰٬۰۰۰'],
+        ['title' => 'چراغ مه‌شکن', 'icon' => 'fa-cloud', 'desc' => 'مه‌شکن بای LED داخل کروم و مشکی برای دید بهتر در مه و باران', 'from' => '۴٬۳۰۰٬۰۰۰'],
+        ['title' => 'لامپ LED', 'icon' => 'fa-bolt', 'desc' => 'لامپ سکن، فندقی و استپ ترمز در رنگ‌های مختلف برای همه خودروها', 'from' => '۲۲۰٬۰۰۰'],
     ];
-    // the shop filtered by the "نوع لامپ" attribute once products carry that type; until then a search for `q`
-    $hlLightTypes = \App\Models\Value::whereIn('code', array_column($hlTech, 'key'))
-        ->where(function($query){
-            $query->whereHas('products')->orWhereHas('variants.product', function($query){ $query->whereNull('products.deleted_at'); });
-        })->pluck('id', 'code');
 @endphp
-<section class="hl-band hl-guide" data-reveal>
-    <header class="hl-band__head">
+<section class="hl-band hl-quick" data-reveal aria-labelledby="hlQuickTitle">
+    <div class="hl-band__head">
         <div>
-            <span class="hl-kicker">راهنمای خرید</span>
-            <h2 class="hl-band__title">کدام نور برای خودروی شما بهتر است؟</h2>
+            <span class="hl-kicker">خرید سریع</span>
+            <h2 class="hl-band__title" id="hlQuickTitle">پرفروش‌ترین قطعه‌های فروشگاه</h2>
         </div>
-        <div class="hl-spectrum" aria-hidden="true">
-            <div class="hl-spectrum__bar">
-                @foreach($hlTech as $tech)
-                    <i style="right: {{$tech['kelvin_pos']}}%"><span>{{$tech['name']}}</span></i>
-                @endforeach
-            </div>
-            <div class="hl-spectrum__legend"><span>نور گرم</span><span>دمای رنگ (کلوین) — مقادیر تقریبی</span><span>نور سرد</span></div>
-        </div>
-    </header>
-    <div class="hl-guide__grid">
-        @foreach($hlTech as $tech)
-            <article class="hl-tech hl-tech--{{$tech['key']}}">
-                <div class="hl-tech__beam" aria-hidden="true"><i></i></div>
-                <div class="hl-tech__top">
-                    <h3 class="hl-tech__name">{{$tech['name']}}</h3>
-                    <span class="hl-tech__en">{{$tech['en']}}</span>
-                    <span class="hl-tech__kelvin">{{$tech['kelvin']}}</span>
-                </div>
-                <p class="hl-tech__text">{{$tech['text']}}</p>
-                <ul class="hl-tech__bars">
-                    @foreach($tech['bars'] as $label => $value)
-                        <li>
-                            <span>{{$label}}</span>
-                            <span class="hl-meter" aria-label="{{$value}} از ۵">
-                                @for($i = 1; $i <= 5; $i++)<i class="{{$i <= $value ? 'is-on' : ''}}"></i>@endfor
-                            </span>
-                        </li>
-                    @endforeach
-                </ul>
-                <a class="hl-tech__link" href="{{isset($hlLightTypes[$tech['key']]) ? route('shop', ['value' => [$hlLightTypes[$tech['key']]]]) : route('search', ['q' => $tech['q']])}}">
-                    مشاهده محصولات <i class="fas fa-arrow-left"></i>
-                </a>
-            </article>
+        <p class="hl-quick__note">قیمت‌ها از ارزان‌ترین مدل هر دسته شروع می‌شود؛ موجودی همه مدل‌ها آنلاین است.</p>
+    </div>
+    <div class="hl-quick__grid">
+        @foreach($quickShop as $item)
+            @php($cat = collect($categories ?? [])->firstWhere('title', $item['title']))
+            <a class="hl-quick__card" href="{{ $cat ? \App\Libraries\Helper::link($cat) : url('/shop') }}">
+                <span class="hl-quick__icon"><i class="fas {{ $item['icon'] }}"></i></span>
+                <strong>{{ $item['title'] }}</strong>
+                <p>{{ $item['desc'] }}</p>
+                <span class="hl-quick__price">شروع قیمت از <b>{{ $item['from'] }} تومان</b></span>
+                <span class="hl-quick__go">مشاهده محصولات <i class="fas fa-arrow-left"></i></span>
+            </a>
         @endforeach
     </div>
 </section>
