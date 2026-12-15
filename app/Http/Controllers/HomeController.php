@@ -15,12 +15,13 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $categories = Category::with('file.data', 'metaTag')
+        // categories without any product are left off the home page
+        $categories = Category::with('file.data', 'metaTag')->hasProducts()
             ->where('selected', 1)
             ->orderByDesc('created_at')->get();
         // nothing picked as "selected" yet: show the part-type categories of the vehicle finder
         if($categories->isEmpty())
-            $categories = Category::with('file.data', 'metaTag')->where('in_finder', 1)->orderBy('coding')->get();
+            $categories = Category::with('file.data', 'metaTag')->hasProducts()->where('in_finder', 1)->orderBy('coding')->get();
 
 //        $best_sales = Product::with('file.data', 'price', 'discount')->where('best_sale', 1)->limit(6)->get();
 //        $new_products = Product::with('file.data', 'price', 'discount')->where('new', 1)->orderByDesc('created_at')->limit(6)->get();

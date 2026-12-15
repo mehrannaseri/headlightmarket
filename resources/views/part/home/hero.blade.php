@@ -21,7 +21,7 @@
                 اورجینال، با ضمانت اصالت و ارسال سریع به سراسر ایران.
             </p>
             <div class="hl-hero__actions">
-                <a class="mp-btn mp-btn--accent hl-btn-lg" href="#hlCats"><i class="fas fa-bolt"></i>مشاهده محصولات</a>
+                <a class="mp-btn mp-btn--accent hl-btn-lg" href="{{route('shop')}}"><i class="fas fa-bolt"></i>مشاهده محصولات</a>
                 <a class="mp-btn hl-btn-glass hl-btn-lg" href="https://api.whatsapp.com/send?phone={{config('setting.whatsapp')}}" target="_blank" rel="noopener">
                     <i class="fab fa-whatsapp"></i>مشاوره رایگان
                 </a>

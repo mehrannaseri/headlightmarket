@@ -52,6 +52,21 @@ class Category extends Model
         return self::where('coding', 'like', $this->coding.'%')->pluck('id');
     }
 
+    /** Categories with at least one product, in themselves or in one of their subcategories. */
+    public function scopeHasProducts($builder)
+    {
+        return $builder->whereExists(function($query){
+            $query->select(DB::raw(1))->from('category_product')
+                ->join('categories as sub', 'sub.id', '=', 'category_product.category_id')
+                ->join('products', 'products.id', '=', 'category_product.product_id')
+                ->whereNull('sub.deleted_at')->whereNull('products.deleted_at')
+                ->where(function($query){
+                    $query->whereColumn('sub.id', 'categories.id')
+                        ->orWhereRaw("sub.coding LIKE CONCAT(categories.coding, '%')");
+                });
+        });
+    }
+
     public function parent()
     {
         return $this->belongsTo(Category::class, 'parent_id');
