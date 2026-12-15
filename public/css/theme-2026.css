@@ -1818,3 +1818,6 @@ html body textarea:focus { border-color: var(--mp-accent-600) !important; }
 .mp-footer__title{color:var(--mp-text)}
 .mp-footer__links a:before{background:#fcd34d}
 html body .mp-plp__hero,html body .mp-blog-hero,html body .mp-track-hero,html body .mp-profile__hero,html body .mp-poll__hero,html body .mp-auth__brand{box-shadow:0 30px 60px -34px rgba(234,88,12,.35);color:var(--mp-text)}
+.mp-cart__icon i{color:var(--mp-accent-600)}
+.mp-action--cart .total_price{color:var(--mp-text)}
+.mp-action__label{color:var(--mp-text)}

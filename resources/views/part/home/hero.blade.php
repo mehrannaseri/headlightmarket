@@ -45,7 +45,7 @@
         </div>
 
         <div class="hl-hero__visual" aria-hidden="true">
-            <img class="hl-hero__car" src="/img/media-generation-hero-car-0-106b4e9b-7f16-46bd-8890-4534c3cb-2.jpg" alt="خودرو با چراغ LED در نمایشگاه روشن" loading="eager">
+            <img class="hl-hero__car" src="https://headlightmarketsanandaj.ir/img/media-generation-hero-car-0-106b4e9b-7f16-46bd-8890-4534c3cb-2.jpg" alt="خودرو با چراغ LED در نمایشگاه روشن" loading="eager">
             <div class="hl-hero__tag hl-hero__tag--a"><strong>LED</strong><small>نور سفید و پرقدرت</small></div>
             <div class="hl-hero__tag hl-hero__tag--b"><strong>زنون</strong><small>دید بیشتر در شب</small></div>
         </div>
