@@ -863,3 +863,5 @@
 .hl-spectrum__bar i{border-color:#ffffff}
 .hl-spectrum__bar i span{color:var(--mp-text)}
 .hl-spectrum__legend{color:var(--mp-text-3)}
+.hl-hero__tag strong{color:var(--mp-text)}
+.hl-hero__tag small{color:var(--mp-text-2)}
