@@ -835,3 +835,11 @@
 /* hero removed: perks no longer overlap it */
 .mp-home > .mp-perks{margin-top:28px}
 @media (max-width:992px){.mp-home > .mp-perks{margin-top:20px}}
+
+/* intro slide removed: panel slides span the full shell width, aligned with perks/categories */
+.hl-hero{padding-top:24px;padding-bottom:8px}
+.hl-hero__banner{padding:0}
+@media (min-width:992px){
+ .hl-hero__banner a{position:static;overflow:hidden;border:1px solid #fde68a;border-radius:var(--mp-radius-xl);background:#ffffff;box-shadow:0 16px 34px -20px rgba(234,88,12,.45)}
+ .hl-hero__banner img{position:static;transform:none;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1920/580;object-fit:cover;border:0;border-radius:0;box-shadow:none}
+}

@@ -14,6 +14,8 @@
 
 <main class="mp-home">
 
+    @include('part.home.hero')
+
     {{-- ============ Perks: a strip overlapping the bottom edge of the hero ============ --}}
     <section class="mp-perks" aria-label="مزایای خرید">
         <div class="mp-perk">
