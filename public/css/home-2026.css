@@ -831,3 +831,7 @@
 .hl-quick__go{font-size:13px;font-weight:800;color:var(--mp-accent-600)}
 @media (max-width:992px){.hl-quick__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.hl-quick__grid{grid-template-columns:1fr}}
+
+/* hero removed: perks no longer overlap it */
+.mp-home > .mp-perks{margin-top:28px}
+@media (max-width:992px){.mp-home > .mp-perks{margin-top:20px}}

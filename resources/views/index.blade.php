@@ -7,14 +7,12 @@
     {!! \App\Libraries\SchemaGenerator::website() !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl23')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl24')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
 
 <main class="mp-home">
-
-    @include('part.home.hero')
 
     {{-- ============ Perks: a strip overlapping the bottom edge of the hero ============ --}}
     <section class="mp-perks" aria-label="مزایای خرید">
