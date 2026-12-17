@@ -37,13 +37,6 @@
 }
 .hl-btn-glass.mp-btn:hover { background: rgba(255, 255, 255, .14); filter: none; }
 
-/* the hero spans the page (it has no background, only its photo's glow spreads); its content stays on the shell grid */
-.hl-hero {
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-    padding-left: max(var(--mp-gutter), calc(50vw - var(--mp-shell) / 2));
-    padding-right: max(var(--mp-gutter), calc(50vw - var(--mp-shell) / 2));
-}
 /* the bands (special offers, featured products, best sellers) are cards on the shell that clip their own rows,
    so nothing runs off the page */
 .hl-offers,
@@ -56,20 +49,10 @@
 }
 
 /* ==========================================================================
-   Hero: the shop intro (copy + car photo) and the panel slides, on the page background
+   Hero: the panel slides in a rounded frame on the page grid (as on Moboplus); the perks strip overlaps its
+   bottom edge. (The rules below for the intro slide's copy and photo are left from before it was removed.)
    ========================================================================== */
-.hl-hero {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding-top: 16px;
-    padding-bottom: 48px; /* room for the perks strip that overlaps the bottom edge */
-    background:
-        radial-gradient(45% 70% at 22% 45%, rgba(170, 215, 255, .16), transparent 70%),
-        radial-gradient(40% 60% at 90% 10%, rgba(255, 196, 0, .08), transparent 70%),
-        linear-gradient(180deg, #14161b 0%, #0c0d10 70%, #0a0b0d 100%);
-    color: #fff;
-}
+.hl-hero { position: relative; padding-top: 24px; }
 .hl-hero__inner {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
@@ -276,31 +259,31 @@
 }
 @keyframes hlFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-/* ---------- Hero slider: the intro, then the slides uploaded in the panel ---------- */
-.hl-hero__slider .swiper-slide { height: auto; } /* stretched: on a desktop every slide is as tall as the intro */
-.hl-hero__banner { display: flex; align-items: center; padding: 4px 0 22px; }
-.hl-hero__banner a { display: block; width: 100%; overflow: hidden; border: 1px solid #fde68a; border-radius: var(--mp-radius-xl); background: #ffffff; box-shadow: 0 16px 34px -20px rgba(234, 88, 12, .45); }
-/* phones and tablets: the 1920×580 frame; an image of another size is cropped to it, so every banner is as tall */
-.hl-hero__banner img { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 580; object-fit: cover; }
-/* on a desktop a banner is fitted (whole, not cropped) into the intro's height, so it never makes the hero taller */
-@media (min-width: 992px) {
-    .hl-hero__banner { position: relative; }
-    .hl-hero__banner a { position: absolute; inset: 0 0 14px; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
-    /* centered absolutely (not as a flex item) so the two max sizes keep its proportions */
-    .hl-hero__banner img { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; border: 1px solid #fde68a; border-radius: var(--mp-radius-xl); background: #ffffff; box-shadow: 0 16px 34px -20px rgba(234, 88, 12, .45); }
+/* ---------- Hero slider ---------- */
+.hl-hero__slider {
+    border-radius: var(--mp-radius-xl);
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: var(--mp-shadow);
+    isolation: isolate;
 }
-.hl-hero__dots { position: relative; inset: auto; z-index: 4; display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-.hl-hero .hl-hero__dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0; border-radius: 999px; background: #fcd34d; opacity: 1; transition: width .35s var(--mp-ease), background .3s; }
-.hl-hero .hl-hero__dots .swiper-pagination-bullet-active { width: 28px; background: var(--mp-accent-600); }
+.hl-hero__banner a { display: block; }
+/* the 1920×580 frame; an image of another size is cropped to it, so every slide is as tall */
+.hl-hero__banner img { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 580; object-fit: cover; }
+/* on the image, clear of the perks strip that covers its bottom */
+.hl-hero .hl-hero__dots { position: absolute; z-index: 2; inset: auto 0 52px 0; display: flex; justify-content: center; gap: 6px; }
+.hl-hero .hl-hero__dots .swiper-pagination-bullet { width: 8px; height: 8px; margin: 0; border-radius: 999px; background: rgba(255, 255, 255, .6); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); opacity: 1; transition: width .35s var(--mp-ease), background .3s; }
+.hl-hero .hl-hero__dots .swiper-pagination-bullet-active { width: 28px; background: var(--mp-accent); }
 
-/* ---------- Perks: a floating strip overlapping the bottom of the hero (as on Moboplus) ---------- */
+/* ---------- Perks: a floating strip; under the slider it sits half on its bottom edge, inset from its sides (as on Moboplus) ---------- */
 .mp-home > .hl-hero { margin-bottom: 0; } /* or it would collapse with the strip's negative margin */
+.mp-home > .hl-hero + .mp-perks { margin: -36px 36px 12px; }
 .mp-home > .mp-perks {
     position: relative;
     z-index: 3;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: -40px 36px 12px;
+    margin: 24px 0 12px;
     padding: 6px;
     border: 1px solid #fde68a;
     border-radius: var(--mp-radius-lg);
@@ -713,20 +696,23 @@
    ========================================================================== */
 @media (max-width: 1199px) {
     .hl-hero__tag--a { right: 0; }
-    .mp-home > .mp-perks { margin: -36px 20px 16px; }
+    .mp-home > .hl-hero + .mp-perks { margin: -36px 20px 12px; }
     .mp-perk { padding: 10px 12px; }
     .mp-perk small { display: none; }
 }
 @media (max-width: 991px) {
     .mp-home > section { margin-bottom: 48px; }
-    .hl-hero { padding-top: 24px; padding-bottom: 60px; }
+    .hl-hero { padding-top: 16px; }
+    .hl-hero .hl-hero__dots { bottom: 12px; }
+    /* below the slider, not on it (as on Moboplus) */
+    .mp-home > .hl-hero + .mp-perks { margin: 14px 0 12px; }
     .hl-hero__inner { grid-template-columns: 1fr; min-height: 0; gap: 10px; }
     .hl-hero__copy { text-align: center; }
     .hl-hero__text { margin-left: auto; margin-right: auto; }
     .hl-hero__actions, .hl-hero__stats { justify-content: center; }
     .hl-hero__visual { order: -1; }
     .hl-lamp { width: min(280px, 62vw); }
-    .mp-home > .mp-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: -36px 0 16px; }
+    .mp-home > .mp-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mp-perk + .mp-perk:before { display: none; }
     .hl-band__head { flex-direction: column; align-items: stretch; }
     .hl-spectrum { flex-basis: auto; margin-top: 18px; }
@@ -743,7 +729,9 @@
 }
 @media (max-width: 767px) {
     .mp-home > section { margin-bottom: 38px; }
-    .hl-hero { padding-top: 16px; padding-bottom: 50px; }
+    .hl-hero { padding-top: 12px; }
+    .hl-hero__slider { border-radius: 20px; }
+    .hl-hero .hl-hero__dots { bottom: 6px; }
     .hl-lamp { width: min(220px, 58vw); }
     .hl-hero__tag { padding: 7px 12px; border-radius: 12px; }
     .hl-hero__tag strong { font-size: 13px; }
@@ -757,11 +745,8 @@
     .hl-hero__stats { gap: 10px 18px; margin-top: 16px; }
     .hl-hero__stats li { font-size: 12px; }
     .hl-hero__stats strong { font-size: 16px; }
-    .hl-hero__banner { padding-bottom: 16px; }
-    .hl-hero__banner a { border-radius: 18px; }
-    .hl-hero__dots { margin-top: 10px; }
     /* a 2×2 grid of cards */
-    .mp-home > .mp-perks { gap: 8px; margin: -30px 0 12px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .mp-home > .mp-perks, .mp-home > .hl-hero + .mp-perks { gap: 8px; margin: 12px 0 12px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .mp-perk { gap: 10px; padding: 10px; border: 1px solid #fde68a; border-radius: 16px; background: #ffffff; box-shadow: var(--mp-shadow-sm); }
     .mp-perk__icon { flex-basis: 36px; height: 36px; border-radius: 12px; font-size: 15px; }
     .mp-perk strong { font-size: 12px; line-height: 1.6; }
@@ -797,8 +782,6 @@
 }
 
 /* ===== Light hero: white + amber/orange, car photo (2026-12-15) ===== */
-/* no band behind the hero: it sits on the page background */
-.hl-hero{background:none;color:var(--mp-text)}
 .hl-hero__eyebrow{border-color:#fde68a;background:#ffffff;color:var(--mp-accent-600)}
 .hl-hero__title{color:var(--mp-text) !important}
 .hl-hero__title span{background:linear-gradient(90deg,#f59e0b,#ea580c);-webkit-background-clip:text;background-clip:text}
@@ -832,14 +815,3 @@
 @media (max-width:992px){.hl-quick__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.hl-quick__grid{grid-template-columns:1fr}}
 
-/* hero removed: perks no longer overlap it */
-.mp-home > .mp-perks{margin-top:28px}
-@media (max-width:992px){.mp-home > .mp-perks{margin-top:20px}}
-
-/* intro slide removed: panel slides span the full shell width, aligned with perks/categories */
-.hl-hero{padding-top:24px;padding-bottom:8px}
-.hl-hero__banner{padding:0}
-@media (min-width:992px){
- .hl-hero__banner a{position:static;overflow:hidden;border:1px solid #fde68a;border-radius:var(--mp-radius-xl);background:#ffffff;box-shadow:0 16px 34px -20px rgba(234,88,12,.45)}
- .hl-hero__banner img{position:static;transform:none;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1920/580;object-fit:cover;border:0;border-radius:0;box-shadow:none}
-}

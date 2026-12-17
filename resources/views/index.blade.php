@@ -7,7 +7,7 @@
     {!! \App\Libraries\SchemaGenerator::website() !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl24')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl25')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
@@ -16,7 +16,7 @@
 
     @include('part.home.hero')
 
-    {{-- ============ Perks: a strip overlapping the bottom edge of the hero ============ --}}
+    {{-- ============ Perks: a strip half on the slider's bottom edge (as on Moboplus) ============ --}}
     <section class="mp-perks" aria-label="مزایای خرید">
         <div class="mp-perk">
             <span class="mp-perk__icon"><i class="fas fa-shipping-fast"></i></span>
@@ -150,29 +150,19 @@
 @include('part.footer')
 <script src="{{asset('js/swiper-bundle.min.js')}}"></script>
 <script>
-    // Hero slider: the shop intro, then the panel slides. On a desktop all slides are as tall as the intro, so nothing
-    // below moves; on narrower screens the intro is much taller than a banner, so each slide takes its own height.
+    // Hero slider: the panel slides, all in the same 1920×580 frame
     (function () {
         var el = document.querySelector('[data-hl-hero]');
         if (!el || el.querySelectorAll('.swiper-slide').length < 2) return;
-        var wide = window.matchMedia('(min-width: 992px)');
         var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var swiper = null;
-
-        function start() {
-            if (swiper) swiper.destroy(true, true);
-            swiper = new Swiper(el, {
-                rtl: true,
-                rewind: true,
-                speed: 700,
-                grabCursor: true,
-                autoHeight: !wide.matches,
-                autoplay: still ? false : {delay: 5000, disableOnInteraction: false},
-                pagination: {el: el.parentNode.querySelector('.hl-hero__dots'), clickable: true}
-            });
-        }
-        start();
-        wide.addEventListener ? wide.addEventListener('change', start) : wide.addListener(start);
+        var swiper = new Swiper(el, {
+            rtl: true,
+            rewind: true,
+            speed: 700,
+            grabCursor: true,
+            autoplay: still ? false : {delay: 5000, disableOnInteraction: false},
+            pagination: {el: el.querySelector('.hl-hero__dots'), clickable: true}
+        });
 
         // rotate only while the hero is on screen
         if (!still && 'IntersectionObserver' in window) {
@@ -180,7 +170,7 @@
                 entries[0].isIntersecting ? swiper.autoplay.start() : swiper.autoplay.stop();
             }).observe(el);
         }
-        // the banners are lazy; fetch them once the page is done, before they slide in
+        // the later slides are lazy; fetch them once the page is done, before they slide in
         window.addEventListener('load', function () {
             el.querySelectorAll('.hl-hero__banner img').forEach(function (img) { img.loading = 'eager'; });
         });

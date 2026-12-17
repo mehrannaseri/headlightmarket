@@ -31,13 +31,19 @@
         }).observe(wrapper, {attributes: true, attributeFilter: ['class']});
     }
 
-    // Reveal-on-scroll for blocks marked with [data-reveal].
+    // Reveal-on-scroll for blocks marked with [data-reveal]. Blocks already on screen when the page loads (even
+    // partly) show right away, without fading; the rest fade in just before they scroll into view.
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         items.forEach(function (el) { el.classList.add('is-visible'); });
         return;
     }
+    var below = [];
+    items.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible');
+        else below.push(el);
+    });
     root.classList.add('mp-reveal-ready');
     var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
@@ -46,8 +52,8 @@
                 io.unobserve(entry.target);
             }
         });
-    }, {rootMargin: '0px 0px -8% 0px', threshold: 0.05});
-    items.forEach(function (el) { io.observe(el); });
+    }, {rootMargin: '0px 0px 10% 0px', threshold: 0});
+    below.forEach(function (el) { io.observe(el); });
 })();
 
 // Vehicle finder (part/home/finder.blade.php): the brand fills the model list;
