@@ -27,8 +27,9 @@ class FinderController extends Controller
         $brand = $model ? $model->brand : ($request->filled('brand') ? CarBrand::where('status', 1)->find($request->brand) : null);
         $category = $request->filled('category') ? Category::find($request->category) : null;
 
+        // nothing chosen: all products
         if(! $brand && ! $category)
-            return redirect()->to('/#hlFinder');
+            return redirect()->route('shop');
         // only a category was chosen: its own listing page is the right place
         if(! $brand && $link = Helper::link($category))
             return redirect()->to($link);

@@ -35,7 +35,6 @@ class BannerController extends Controller
             'model_type' => 'nullable|in:Category,Product',
             'model_id' => 'nullable',
             'alternate' => 'required',
-            'show_on_mobile51' => 'required_if:type,slide|in:0,1'
         ]);
         $banner = new Banner();
 
@@ -63,18 +62,8 @@ class BannerController extends Controller
         $banner->type = $request->type;
         $banner->position = $request->position;
         $banner->alternate = $request->alternate;
-        $banner->show_on_mobile51 = $request->type === 'slide' ? $request->input('show_on_mobile51', 1) : 1;
         $banner->save();
         return redirect('panel/banners')->with('success', 'اضافه شد');
-    }
-
-    public function updateVisibility(Request $request, $id)
-    {
-        $request->validate(['show_on_mobile51' => 'required|in:0,1']);
-        $banner = Banner::where('type', 'slide')->findOrFail($id);
-        $banner->show_on_mobile51 = $request->show_on_mobile51;
-        $banner->save();
-        return back()->with('success', 'وضعیت نمایش ذخیره شد');
     }
 
     public function destroy($id)

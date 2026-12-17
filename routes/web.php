@@ -217,7 +217,6 @@ Route::group(['prefix' => 'panel','namespace' => 'panel'], function(){
         Route::get('/', 'BannerController@index');
         Route::get('/add', 'BannerController@create');
         Route::post('/save', 'BannerController@store');
-        Route::post('/visibility/{id}', 'BannerController@updateVisibility');
         Route::get('/remove/{id}', 'BannerController@destroy');
     });
 

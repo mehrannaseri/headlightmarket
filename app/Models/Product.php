@@ -26,12 +26,12 @@ class Product extends Model
     protected $guarded = [];
     public function files()
     {
-        return $this->morphMany('App\Models\FileModel', 'model');
+        return $this->morphMany('App\Models\FileModel', 'model')->images();
     }
 
     public function file()
     {
-        return $this->morphOne('App\Models\FileModel', 'model');
+        return $this->morphOne('App\Models\FileModel', 'model')->images();
     }
 
     public function advantage()

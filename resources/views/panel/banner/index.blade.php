@@ -15,7 +15,6 @@
                             <th>نوع</th>
                             <th>عکس</th>
                             <th>موقعیت</th>
-                            <th>نمایش اسلاید</th>
                             <th></th>
                         </tr>
                         @foreach($banners as $item)
@@ -24,17 +23,6 @@
                                 <td>{{$item->type}}</td>
                                 <td><img src="{{\App\Libraries\Helper::image($item->file->url)}}" width="30" height="30"></td>
                                 <td>{{$item->position}}
-                                </td>
-                                <td>
-                                    @if($item->type === 'slide')
-                                        <form method="post" action="{{asset('panel/banners/visibility/'.$item->id)}}">
-                                            {{csrf_field()}}
-                                            <select name="show_on_mobile51" class="form-control" onchange="this.form.submit()" aria-label="نمایش اسلاید در سایت‌ها">
-                                                <option value="1" {{$item->show_on_mobile51 ? 'selected' : ''}}>موبوپلاس و موبایل ۵۱</option>
-                                                <option value="0" {{!$item->show_on_mobile51 ? 'selected' : ''}}>فقط موبوپلاس</option>
-                                            </select>
-                                        </form>
-                                    @endif
                                 </td>
                                 <td>
                                     <a href="{{asset('panel/banners/remove/'.$item->id)}}" class="btn-sm btn-danger"><i class="fa fa-remove"></i></a>

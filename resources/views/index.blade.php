@@ -7,7 +7,7 @@
     {!! \App\Libraries\SchemaGenerator::website() !!}
     @include('part.head')
     <link rel="stylesheet" href="{{asset('css/swiper-bundle.min.css')}}"/>
-    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl8')}}">
+    <link rel="stylesheet" href="{{asset('css/home-2026.css?v=hl23')}}">
 </head>
 <body class="mp-home-page">
 @include('part.header')
@@ -16,12 +16,7 @@
 
     @include('part.home.hero')
 
-    {{-- the vehicle finder card overlaps the bottom edge of the hero --}}
-    <div class="hl-home-finder">
-        @include('part.home.finder')
-    </div>
-
-    {{-- ============ Perks ============ --}}
+    {{-- ============ Perks: a strip overlapping the bottom edge of the hero ============ --}}
     <section class="mp-perks" aria-label="مزایای خرید">
         <div class="mp-perk">
             <span class="mp-perk__icon"><i class="fas fa-shipping-fast"></i></span>
@@ -41,55 +36,11 @@
         </div>
     </section>
 
-    {{-- ============ Special offers (running discounts) ============ --}}
-    @include('part.home.offers')
-
-    {{-- ============ Categories ============ --}}
+    {{-- ============ Categories: right under the perks (as on Moboplus) ============ --}}
     @include('part.home.categories')
 
-    {{-- ============ Promo slider (admin banners) ============ --}}
-    @if(sizeof($sliders))
-    <section class="mp-hero" data-reveal>
-        <div id="myCarousel" class="carousel slide mp-hero__slider" data-ride="carousel" data-interval="false">
-            <ol class="carousel-indicators">
-                <?php
-                $i = 0;
-                ?>
-                @foreach($sliders as $slide)
-                    <li data-target="#myCarousel" data-slide-to="{{$i}}" class="{{$i == 0 ? 'active' : ''}}"></li>
-                        <?php
-                        $i++;
-                        ?>
-                @endforeach
-            </ol>
-            <div class="carousel-inner">
-                <?php
-                $i = 0;
-                ?>
-                @foreach($sliders as $slide)
-                    <div class="item {{$i == 0 ? 'active' : ''}}">
-                        <a href="{{\App\Libraries\Helper::morphLink($slide->file->model)}}">
-                            <img src="{{\App\Libraries\Helper::image($slide->file->url)}}"
-                                 alt="{{$slide->alternate}}" width="1920" height="580" loading="lazy"></a>
-                    </div>
-                        <?php
-                        $i++;
-                        ?>
-                @endforeach
-            </div>
-            @if(sizeof($sliders) > 1)
-                <a class="left carousel-control mp-hero__ctrl" href="#myCarousel" data-slide="prev">
-                    <span class="fas fa-chevron-left"></span>
-                    <span class="sr-only">قبلی</span>
-                </a>
-                <a class="right carousel-control mp-hero__ctrl" href="#myCarousel" data-slide="next">
-                    <span class="fas fa-chevron-right"></span>
-                    <span class="sr-only">بعدی</span>
-                </a>
-            @endif
-        </div>
-    </section>
-    @endif
+    {{-- ============ Special offers (running discounts) ============ --}}
+    @include('part.home.offers')
 
     {{-- ============ Top banners ============ --}}
     @if(sizeof($top_banners) == 3)
@@ -199,69 +150,87 @@
 @include('part.footer')
 <script src="{{asset('js/swiper-bundle.min.js')}}"></script>
 <script>
-    // Hero auto-rotation. Bootstrap JS is only injected by lazy.min.js after window "load"
-    // (which third-party scripts can delay a lot), so the hero runs its own timer:
-    // it uses Bootstrap's slide animation once available, and a simple fade before that.
+    // Hero slider: the shop intro, then the panel slides. On a desktop all slides are as tall as the intro, so nothing
+    // below moves; on narrower screens the intro is much taller than a banner, so each slide takes its own height.
     (function () {
-        var hero = document.getElementById('myCarousel');
-        if (!hero) return;
-        var items = hero.querySelectorAll('.carousel-inner > .item');
-        var dots = hero.querySelectorAll('.carousel-indicators > li');
-        if (items.length < 2) return;
-        var INTERVAL = 5000, hovering = false, timer = null;
+        var el = document.querySelector('[data-hl-hero]');
+        if (!el || el.querySelectorAll('.swiper-slide').length < 2) return;
+        var wide = window.matchMedia('(min-width: 992px)');
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var swiper = null;
 
-        function bs() { return window.jQuery && jQuery.fn.carousel; }
-        function current() {
-            for (var i = 0; i < items.length; i++) if (items[i].classList.contains('active')) return i;
-            return 0;
+        function start() {
+            if (swiper) swiper.destroy(true, true);
+            swiper = new Swiper(el, {
+                rtl: true,
+                rewind: true,
+                speed: 700,
+                grabCursor: true,
+                autoHeight: !wide.matches,
+                autoplay: still ? false : {delay: 5000, disableOnInteraction: false},
+                pagination: {el: el.parentNode.querySelector('.hl-hero__dots'), clickable: true}
+            });
         }
-        function go(dir) {
-            if (bs()) { hero.classList.remove('mp-hero--fade'); jQuery(hero).carousel(dir); return; }
-            var from = current();
-            var to = (from + (dir === 'prev' ? -1 : 1) + items.length) % items.length;
-            hero.classList.add('mp-hero--fade');
-            items[from].classList.remove('active');
-            items[to].classList.add('active');
-            if (dots[from]) dots[from].classList.remove('active');
-            if (dots[to]) dots[to].classList.add('active');
-        }
-        function restart() {
-            clearInterval(timer);
-            timer = setInterval(function () {
-                if (!hovering && !document.hidden) go('next');
-            }, INTERVAL);
-        }
+        start();
+        wide.addEventListener ? wide.addEventListener('change', start) : wide.addListener(start);
 
-        hero.addEventListener('mouseenter', function () { hovering = true; });
-        hero.addEventListener('mouseleave', function () { hovering = false; });
-        // manual navigation resets the countdown
-        hero.addEventListener('click', function (e) {
-            if (e.target.closest('[data-slide], [data-slide-to]')) restart();
+        // rotate only while the hero is on screen
+        if (!still && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                entries[0].isIntersecting ? swiper.autoplay.start() : swiper.autoplay.stop();
+            }).observe(el);
+        }
+        // the banners are lazy; fetch them once the page is done, before they slide in
+        window.addEventListener('load', function () {
+            el.querySelectorAll('.hl-hero__banner img').forEach(function (img) { img.loading = 'eager'; });
         });
-
-        // touch swipe
-        var startX = null;
-        hero.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, {passive: true});
-        hero.addEventListener('touchend', function (e) {
-            if (startX === null) return;
-            var dx = e.changedTouches[0].clientX - startX;
-            if (Math.abs(dx) > 40) { go(dx > 0 ? 'prev' : 'next'); restart(); }
-            startX = null;
-        }, {passive: true});
-
-        restart();
     })();
 
-    // Every home section is a slider: 4.5 cards on desktop, 2.5 on mobile.
+    // The rows below show whole items only (none cut at the edge): as many as fit the row's own width, and a drag
+    // always stops on a whole item.
+
+    // Categories: round tiles, more behind the arrows; spread out (no arrows) when they all fit
+    document.querySelectorAll('.hl-cats').forEach(function (section) {
+        new Swiper(section.querySelector('.hl-cats__swiper'), {
+            rtl: true,
+            slidesPerView: 4,
+            spaceBetween: 6,
+            slidesPerGroup: 2,
+            watchOverflow: true,
+            grabCursor: true,
+            navigation: {
+                nextEl: section.querySelector('.hl-cats__nav--next'),
+                prevEl: section.querySelector('.hl-cats__nav--prev'),
+                disabledClass: 'is-disabled'
+            },
+            breakpointsBase: 'container',
+            breakpoints: {
+                520:  {slidesPerView: 5, spaceBetween: 10},
+                640:  {slidesPerView: 6, spaceBetween: 12, slidesPerGroup: 3},
+                760:  {slidesPerView: 7, spaceBetween: 12, slidesPerGroup: 3},
+                880:  {slidesPerView: 8, spaceBetween: 12, slidesPerGroup: 3},
+                1000: {slidesPerView: 9, spaceBetween: 12, slidesPerGroup: 3},
+                1100: {slidesPerView: 10, spaceBetween: 12, slidesPerGroup: 3}
+            },
+            on: {
+                init: function (sw) { sw.el.classList.toggle('is-locked', sw.isLocked); },
+                lock: function (sw) { sw.el.classList.add('is-locked'); },
+                unlock: function (sw) { sw.el.classList.remove('is-locked'); }
+            }
+        });
+    });
+
+    // Product (and blog) sections: 2 cards on a phone up to 5 in a wide row (4 for posts)
     document.querySelectorAll('.mp-section .mp-swiper').forEach(function (el) {
         var section = el.closest('.mp-section');
+        var posts = section.classList.contains('mp-section--blog');
         var wrapper = el.querySelector('.swiper-wrapper');
         Array.prototype.forEach.call(wrapper.children, function (child) {
             if (!child.classList.contains('swiper-slide')) child.className = 'swiper-slide';
         });
         new Swiper(el, {
             rtl: true,
-            slidesPerView: 2.5,
+            slidesPerView: 2,
             spaceBetween: 10,
             watchOverflow: true,
             grabCursor: true,
@@ -270,9 +239,11 @@
                 prevEl: section.querySelector('.mp-nav-prev'),
                 disabledClass: 'is-disabled'
             },
+            breakpointsBase: 'container',
             breakpoints: {
-                768:  { slidesPerView: 3.5, spaceBetween: 14 },
-                1024: { slidesPerView: 4.5, spaceBetween: 18 }
+                540:  { slidesPerView: 3, spaceBetween: 14 },
+                760:  { slidesPerView: 4, spaceBetween: 18 },
+                1100: { slidesPerView: posts ? 4 : 5, spaceBetween: 18 }
             }
         });
     });

@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Vehicle finder and hero quick links: active brands (with active models) and the categories marked "in_finder"
+        // Vehicle finder and the hero's car-model count: active brands (with active models) and the categories marked "in_finder"
         // that have products (an empty one would only lead to an empty list).
         \Illuminate\Support\Facades\View::composer(['part.home.finder', 'part.home.hero', 'part.home.brands'], function ($view) {
             $request = request();

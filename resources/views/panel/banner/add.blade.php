@@ -18,13 +18,7 @@
                                 <option value="slide">Slide</option>
                                 <option value="banner">Banner</option>
                             </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="show_on_mobile51">نمایش اسلاید در سایت‌ها</label>
-                            <select name="show_on_mobile51" id="show_on_mobile51" class="form-control">
-                                <option value="1" {{old('show_on_mobile51', '1') == '1' ? 'selected' : ''}}>موبوپلاس و موبایل ۵۱</option>
-                                <option value="0" {{old('show_on_mobile51') === '0' ? 'selected' : ''}}>فقط موبوپلاس</option>
-                            </select>
+                            <p class="help-block">اندازه‌ی عکس اسلاید: ۱۹۲۰×۵۸۰ پیکسل (عکس با اندازه‌ی دیگر روی موبایل از وسط بریده می‌شود)</p>
                         </div>
                         <div class="form-group">
                             <label>موقعیت</label>

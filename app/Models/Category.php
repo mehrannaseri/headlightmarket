@@ -16,7 +16,7 @@ class Category extends Model
     protected $guarded = [];
     public function image()
     {
-        return $this->morphOne('App\Models\FileModel', 'model');
+        return $this->morphOne('App\Models\FileModel', 'model')->images();
     }
 
     public function seo_text()
