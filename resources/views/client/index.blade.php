@@ -3,7 +3,7 @@
 <head>
     {!! \App\Libraries\Seo::page('Client') !!}
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl4')}}">
+    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl6')}}">
     <link rel="stylesheet" href="{{asset('css/profile-2026.css?v=hl1')}}">
 </head>
 <body class="mp-checkout-page mp-profile-page">

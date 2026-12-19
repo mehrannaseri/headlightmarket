@@ -3,7 +3,7 @@
 <head>
     {!! \App\Libraries\Seo::page('Tracking') !!}
     @include('part.head')
-    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl4')}}">
+    <link rel="stylesheet" href="{{asset('css/checkout-2026.css?v=hl6')}}">
 </head>
 <body class="mp-checkout-page mp-tracking-page">
 @include('part.header')

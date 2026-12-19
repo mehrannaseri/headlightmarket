@@ -1015,9 +1015,7 @@ html body { background: transparent; }
 }
 @media (max-width: 767px) {
     .mp-checkout-head { margin-top: 10px; padding: 12px 14px; gap: 12px; border-radius: 20px; }
-    .mp-checkout-head__logo .hl-logo__mark { width: 34px; height: 34px; }
-    .mp-checkout-head__logo .hl-logo__name { font-size: 16px; }
-    .mp-checkout-head__logo .hl-logo__en { display: none; }
+    .mp-checkout-head__logo .hl-logo__img { height: 36px; }
     .mp-checkout-head__back { height: 38px; padding: 0 12px; font-size: 12px; }
     .mp-checkout-head__back span { display: none; }
     .mp-steps { gap: 4px; }

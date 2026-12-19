@@ -9,7 +9,7 @@
 <link rel="stylesheet" as="style" href="{{asset('css/bootstrap.min.css')}}">
 <link  rel="stylesheet" as="style" href="{{asset('css/all.css')}}">
 <link rel="stylesheet preload" as="style" href="{{asset('css/style.css?v=2.1')}}">
-<link rel="stylesheet" href="{{asset('css/theme-2026.css?v=hl19')}}">
+<link rel="stylesheet" href="{{asset('css/theme-2026.css?v=hl22')}}">
 <style>
     .aspect-ratio-box {
         background: white;

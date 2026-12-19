@@ -170,39 +170,12 @@ html body .mp-auth__brand {
     .mp-installment-trust__mobile { display: block; color: #fff; font-size: clamp(10px, 3vw, 12.5px); font-weight: 700; white-space: nowrap; }
 }
 
-/* ---------- Logo lockup (part/logo) ---------- */
-.hl-logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--mp-text);
-}
-.hl-logo__mark { flex: 0 0 auto; width: 42px; height: 42px; transition: transform .35s var(--mp-ease); }
-a:hover .hl-logo__mark { transform: rotate(-6deg) scale(1.04); }
-.hl-logo__text { display: flex; flex-direction: column; gap: 4px; }
-.hl-logo__name { font-size: 22px; font-weight: 900; letter-spacing: -.4px; color: inherit; }
-.hl-logo__en {
-    direction: ltr;
-    text-align: right;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 4.4px;
-    color: var(--mp-accent-600);
-}
-.hl-logo--sm .hl-logo__mark { width: 34px; height: 34px; }
-.hl-logo--sm .hl-logo__name { font-size: 18px; }
-.hl-logo--sm .hl-logo__en { font-size: 7.5px; letter-spacing: 3.4px; }
-.hl-logo--lg .hl-logo__mark { width: 54px; height: 54px; }
-.hl-logo--lg .hl-logo__name { font-size: 28px; }
-.hl-logo--lg .hl-logo__en { font-size: 10.5px; letter-spacing: 5px; }
-/* on carbon surfaces */
-.mp-header .hl-logo, .mp-footer .hl-logo, .mp-auth__brand .hl-logo { color: #fff; }
-.mp-header .hl-logo__en, .mp-footer .hl-logo__en, .mp-auth__brand .hl-logo__en { color: var(--mp-accent); }
-/* the mobile drawer sits inside the dark header but is white */
-.mp-header .mp-drawer__head .hl-logo { color: var(--mp-text); }
-.mp-header .mp-drawer__head .hl-logo__en { color: var(--mp-accent-600); }
+/* ---------- Logo (part/logo): the logo image, transparent ---------- */
+.hl-logo { display: inline-flex; align-items: center; line-height: 0; }
+.hl-logo__img { display: block; width: auto; height: 50px; transition: transform .35s var(--mp-ease); }
+a:hover .hl-logo__img { transform: scale(1.03); }
+.hl-logo--sm .hl-logo__img { height: 38px; }
+.hl-logo--lg .hl-logo__img { height: 64px; }
 
 /* ---------- Top bar ---------- */
 .mp-topbar {
@@ -1504,9 +1477,11 @@ html body .breadcrumb > li > a:hover { color: var(--mp-text); }
     .mp-footer__grid { grid-template-columns: 1fr; gap: 28px; padding: 30px 0 20px; }
     .mp-footer__bottom { padding: 16px 0 100px; font-size: 11.5px; }
 
-    .mp-logo .hl-logo__mark { width: 36px; height: 36px; }
-    .mp-logo .hl-logo__name { font-size: 18px; }
-    .mp-logo .hl-logo__en { font-size: 7.5px; letter-spacing: 3.4px; }
+    .mp-logo .hl-logo__img { height: 40px; }
+}
+/* the smallest phones: a little smaller, or the header bar wraps */
+@media (max-width: 359px) {
+    .mp-logo .hl-logo__img { height: 34px; }
 }
 
 /* ---------- Legacy Bootstrap pieces the page layers don't restyle (modals, plain forms) ---------- */
@@ -1789,8 +1764,6 @@ html body textarea:focus { border-color: var(--mp-accent-600) !important; }
 .mp-topbar__msg strong{color:var(--mp-accent-600)}
 .mp-header{background:#ffffff;color:var(--mp-text);box-shadow:0 1px 0 #fde68a}
 .mp-header.is-stuck{box-shadow:0 18px 40px -22px rgba(234,88,12,.35)}
-.mp-header .hl-logo,.mp-footer .hl-logo,.mp-auth__brand .hl-logo{color:var(--mp-text)}
-.mp-header .hl-logo__en,.mp-footer .hl-logo__en,.mp-auth__brand .hl-logo__en{color:var(--mp-accent-600)}
 .mp-header .mp-search input{border-color:#fde68a;background:#fff7e6;color:var(--mp-text)}
 .mp-header .mp-search input::placeholder{color:var(--mp-text-3)}
 .mp-header .mp-search__icon{color:var(--mp-accent-600)}
